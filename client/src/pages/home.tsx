@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useQuery } from "@tanstack/react-query";
-import { Building2, Euro, TrendingUp, Percent, Calendar, Users, RefreshCw, ExternalLink, Download } from "lucide-react";
+import { Building2, Euro, TrendingUp, Percent, Calendar, Users, RefreshCw, ExternalLink, Download, Grid3X3 } from "lucide-react";
 import html2canvas from "html2canvas";
 import type { ExchangeRateData, ValuationResult } from "@shared/schema";
 
@@ -25,9 +25,20 @@ function formatCurrency(value: number, currency: "EUR" | "TRY"): string {
   }).format(rounded);
 }
 
+function formatCurrencyCompact(value: number): string {
+  const rounded = roundToNearest(value, 5000);
+  if (rounded >= 1000000) {
+    return `${(rounded / 1000000).toFixed(1)}M`;
+  }
+  return `${(rounded / 1000).toFixed(0)}K`;
+}
+
 function formatPercent(value: number): string {
   return `%${(value * 100).toFixed(1)}`;
 }
+
+const PROFIT_MARGINS = [0.30, 0.35, 0.40, 0.45, 0.50];
+const DISCOUNT_RATES = [0.06, 0.065, 0.07, 0.075, 0.08, 0.085];
 
 export default function Home() {
   const calculatorRef = useRef<HTMLDivElement>(null);
@@ -60,6 +71,15 @@ export default function Home() {
     return { eurValue, tryValue };
   }, [roomCount, roomPrice, operationalDays, occupancyRate, profitMargin, discountRate, effectiveExchangeRate]);
 
+  const sensitivityMatrix = useMemo(() => {
+    const occupancyDecimal = occupancyRate / 100;
+    const baseValue = roomCount * roomPrice * operationalDays * occupancyDecimal;
+    
+    return PROFIT_MARGINS.map(pm => 
+      DISCOUNT_RATES.map(dr => (baseValue * pm) / dr)
+    );
+  }, [roomCount, roomPrice, operationalDays, occupancyRate]);
+
   const isValidCalculation = result.eurValue > 0 && isFinite(result.eurValue);
 
   const handleExportImage = async () => {
@@ -68,9 +88,10 @@ export default function Home() {
     setIsExporting(true);
     try {
       const canvas = await html2canvas(calculatorRef.current, {
-        backgroundColor: "#e8ede9",
+        backgroundColor: "#dfe6e0",
         scale: 2,
         useCORS: true,
+        logging: false,
       });
       
       const link = document.createElement("a");
@@ -375,6 +396,99 @@ export default function Home() {
             Sonuçlar yalnızca bilgilendirme amaçlıdır.
           </p>
         </footer>
+      </div>
+
+      <div className="max-w-4xl mx-auto px-4 pb-12">
+        <Card className="border-primary/20" data-testid="card-sensitivity-analysis">
+          <CardHeader className="pb-4">
+            <h2 className="text-xl font-semibold flex items-center gap-2">
+              <Grid3X3 className="w-5 h-5 text-primary" />
+              Duyarlılık Analizi
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              Farklı kar oranı ve indirgeme oranı kombinasyonlarına göre EUR değerleri
+            </p>
+          </CardHeader>
+          <CardContent className="p-4 md:p-6">
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm" data-testid="table-sensitivity">
+                <thead>
+                  <tr>
+                    <th className="p-2 text-left font-medium text-muted-foreground border-b">
+                      <div className="flex items-center gap-1">
+                        <span>Kar</span>
+                        <span className="text-xs">\</span>
+                        <span>İnd.</span>
+                      </div>
+                    </th>
+                    {DISCOUNT_RATES.map(dr => (
+                      <th 
+                        key={dr} 
+                        className={`p-2 text-center font-medium border-b ${
+                          Math.abs(dr - discountRate) < 0.001 
+                            ? "bg-chart-2/20 text-chart-2" 
+                            : "text-muted-foreground"
+                        }`}
+                      >
+                        %{(dr * 100).toFixed(1)}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {PROFIT_MARGINS.map((pm, pmIndex) => (
+                    <tr key={pm}>
+                      <td 
+                        className={`p-2 font-medium border-b ${
+                          Math.abs(pm - profitMargin) < 0.001 
+                            ? "bg-primary/20 text-primary" 
+                            : "text-muted-foreground"
+                        }`}
+                      >
+                        %{(pm * 100).toFixed(0)}
+                      </td>
+                      {DISCOUNT_RATES.map((dr, drIndex) => {
+                        const isSelected = Math.abs(pm - profitMargin) < 0.001 && Math.abs(dr - discountRate) < 0.001;
+                        const value = sensitivityMatrix[pmIndex][drIndex];
+                        return (
+                          <td 
+                            key={dr} 
+                            className={`p-2 text-center border-b transition-colors ${
+                              isSelected 
+                                ? "bg-primary text-primary-foreground font-bold" 
+                                : Math.abs(pm - profitMargin) < 0.001
+                                  ? "bg-primary/10"
+                                  : Math.abs(dr - discountRate) < 0.001
+                                    ? "bg-chart-2/10"
+                                    : ""
+                            }`}
+                            data-testid={isSelected ? "cell-selected" : undefined}
+                          >
+                            {formatCurrencyCompact(value)}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
+              <div className="flex items-center gap-2">
+                <div className="w-4 h-4 bg-primary rounded" />
+                <span>Seçili Değer</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="w-4 h-4 bg-primary/20 rounded" />
+                <span>Seçili Kar Oranı Satırı</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="w-4 h-4 bg-chart-2/20 rounded" />
+                <span>Seçili İndirgeme Oranı Sütunu</span>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );
