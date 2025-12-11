@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hesaplama Sayfası</title>
+<style>
+    body {
+        font-family: 'Montserrat', sans-serif;
+        font-weight: bold;  
+        margin: 30px;
+        background-color: #c3d4c9;
+        color: #252525;
+    }
+    
+    h1 {
+        color: #252525;
+    }
+    
+    p, .input-group span, .input-group label {
+        font-size: 14px;
+        color: #585656;
+        padding-bottom: 20px; /* p için alttan boşluk */
+        line-height: 1.6;
+    }
+    
+    .input-group {
+        display: flex;
+        align-items: center;
+        margin-bottom: 10px;
+    }
+    
+    .input-group label, .input-group span {
+        width: 140px;
+        margin-right: 10px;
+        font-weight: bold;
+        cursor: pointer; /* Label üzerinde el işareti */
+    }
+    
+    /* Genel input ve radio buton stili */
+    input[type="number"], .input-group input[type="radio"] {
+        padding: 8px;
+        margin-right: 5px;
+        margin-top: 5px; /* Üstten boşluk */
+        margin-bottom: 20px; /* Alttan boşluk */
+        box-sizing: border-box;
+        border: 1px solid #2cdf53;
+        border-radius: 20px;
+    }
+    
+    button {
+        background-color: #1f5cce;
+        color: white;
+        padding: 14px 20px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+    }
+    
+    button:hover {
+        background-color: #45a049;
+    }
+    
+    #sonuc, #tlDegeri {
+        font-size: 40px;
+        color: rgb(253, 253, 253);
+    }
+    .doviz-kuru-link {
+        display: inline-block;
+        background-color: #1f5cce; /* Yeşil arka plan */
+        color: white; /* Beyaz yazı rengi */
+        padding: 10px 20px; /* İç boşluk */
+        margin: 1px 0; /* Üst ve alttan boşluk */
+        border-radius: 5px; /* Kenar yuvarlaklığı */
+        text-decoration: none; /* Altı çizili metni kaldır */
+        transition: background-color 0.3s; /* Arka plan rengi geçişi */
+    }
+
+    .doviz-kuru-link:hover {
+        background-color: #45a049; /* Mouse üzerine gelince rengi değiştir */
+    }
+</style>
+</head>
+<body>
+
+<h1>Pratik Otel Hesaplama</h1>
+<p>Bu hesaplama aracı, otelin potansiyel değerini hesaplamak için kullanılır. <br>
+    <br>
+    <br>
+Oda Sayısı alanına otelin mevcut oda sayısı girilmelidir. <br>
+Oda Fiyatı alanına oda başına günlük ortalama fiyatı EUR cinsinden girilmelidir. <br>    
+Faal Gün Sayısı alanına en az 180 en fazla 365 gün girilebilir. <br>
+</p>
+
+<div class="input-group">
+    <label for="a">Oda Sayısı:</label>
+    <input type="number" id="a" name="a">
+</div>
+<div class="input-group">
+    <label for="b">Oda Fiyatı: (Eur)</label>
+    <input type="number" id="b" name="b">
+</div>
+<div class="input-group">
+    <label for="c">Faal Gün Sayısı:</label>
+    <input type="number" id="c" name="c" min="180" max="365">
+</div>
+<div class="input-group">
+    <label for="d">Doluluk Oranı (%)</label>
+    <input type="number" id="d" name="d" min="0" max="100">
+</div>
+<div class="input-group">
+    <label for="tlKuru">TL Kuru:</label>
+    <input type="number" id="tlKuru" name="tlKuru" step="0.01">
+</div>
+<a href="https://www.tcmb.gov.tr/wps/wcm/connect/tr/tcmb+tr/main+page+site+area/bugun" target="_blank" class="doviz-kuru-link">GÜNLÜK DÖVİZ KURU</a>
+<br>
+<br>    
+<div class="input-group">
+    <span>Kar Oranı:</span>
+    <label><input type="radio" name="karOrani" value="0.30"> 30%</label>
+    <label><input type="radio" name="karOrani" value="0.35"> 35%</label>
+    <label><input type="radio" name="karOrani" value="0.40"> 40%</label>
+    <label><input type="radio" name="karOrani" value="0.45"> 45%</label>
+    <label><input type="radio" name="karOrani" value="0.50"> 50%</label>
+</div>
+<div class="input-group">
+    <span>İndirgeme Oranı:</span>
+    <label><input type="radio" name="indirgemeOrani" value="0.060"> 6%</label>
+    <label><input type="radio" name="indirgemeOrani" value="0.065"> 6,5%</label>
+    <label><input type="radio" name="indirgemeOrani" value="0.070"> 7%</label>
+    <label><input type="radio" name="indirgemeOrani" value="0.075"> 7,5%</label>
+    <label><input type="radio" name="indirgemeOrani" value="0.080"> 8%</label>
+    <label><input type="radio" name="indirgemeOrani" value="0.085"> 8,5%</label>
+</div>
+
+<button onclick="hesapla()">Hesapla</button>
+
+<h3>DeğerEUR: <span id="sonuc">0</span></h3>
+<h3>DeğerTL: <span id="tlDegeri">0</span></h3>
+
+<script>
+    function hesapla() {
+        var a = document.getElementById('a').value;
+        var b = document.getElementById('b').value;
+        var c = document.getElementById('c').value;
+        var d = document.getElementById('d').value / 100; // Doluluk Oranı
+        var tlKuru = document.getElementById('tlKuru').value; // TL Kuru
+    
+        // Kar Oranı ve İndirgeme Oranı için radio butonlarından değer al
+        var karOraniSecili = document.querySelector('input[name="karOrani"]:checked');
+        var indirgemeOraniSecili = document.querySelector('input[name="indirgemeOrani"]:checked');
+    
+        if (!karOraniSecili || !indirgemeOraniSecili) {
+            alert('Lütfen kar oranı ve indirgeme oranı seçeneklerinden birini seçin.');
+            return;
+        }
+    
+        var e = parseFloat(karOraniSecili.value);
+        var f = parseFloat(indirgemeOraniSecili.value);
+    
+        if (!a || !b || !c || !d || !e || !f || !tlKuru) {
+            alert('Lütfen tüm alanları doldurun.');
+            return;
+        }
+    
+        if (c < 180 || c > 365) {
+            alert('Faal gün sayısı en az 180 ve en fazla 365 olmalıdır.');
+            return;
+        }
+    
+        if (d < 0 || d > 100) {
+            alert('Doluluk oranı en az 0 ve en fazla 100 olmalıdır.');
+            return;
+        }
+    
+        var sonuc = (a * b * c * d * e) / f;
+        var tlDegeri = sonuc * tlKuru; // Sonucu TL Kuru ile çarp
+        var formatliSonuc = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(sonuc);
+        var formatliTlDegeri = new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' }).format(tlDegeri);
+    
+        document.getElementById('sonuc').innerText = formatliSonuc;
+        document.getElementById('tlDegeri').innerText = formatliTlDegeri; // TL Değerini güncelle
+    }
+    
+</script>
+</body>
+</html>
