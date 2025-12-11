@@ -1,21 +1,28 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useMemo, useRef } from "react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useQuery } from "@tanstack/react-query";
-import { Building2, Euro, TrendingUp, Percent, Calendar, Users, RefreshCw, ExternalLink } from "lucide-react";
+import { Building2, Euro, TrendingUp, Percent, Calendar, Users, RefreshCw, ExternalLink, Download } from "lucide-react";
+import html2canvas from "html2canvas";
 import type { ExchangeRateData, ValuationResult } from "@shared/schema";
 
+function roundToNearest(value: number, nearest: number): number {
+  return Math.round(value / nearest) * nearest;
+}
+
 function formatCurrency(value: number, currency: "EUR" | "TRY"): string {
+  const rounded = currency === "EUR" ? roundToNearest(value, 5000) : roundToNearest(value, 50000);
   return new Intl.NumberFormat(currency === "EUR" ? "de-DE" : "tr-TR", {
     style: "currency",
     currency: currency,
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
-  }).format(value);
+  }).format(rounded);
 }
 
 function formatPercent(value: number): string {
@@ -23,6 +30,7 @@ function formatPercent(value: number): string {
 }
 
 export default function Home() {
+  const calculatorRef = useRef<HTMLDivElement>(null);
   const [roomCount, setRoomCount] = useState<number>(100);
   const [roomPrice, setRoomPrice] = useState<number>(150);
   const [operationalDays, setOperationalDays] = useState<number>(300);
@@ -30,6 +38,7 @@ export default function Home() {
   const [profitMargin, setProfitMargin] = useState<number>(0.40);
   const [discountRate, setDiscountRate] = useState<number>(0.07);
   const [manualExchangeRate, setManualExchangeRate] = useState<number | null>(null);
+  const [isExporting, setIsExporting] = useState(false);
 
   const { data: exchangeData, isLoading: isLoadingExchange, error: exchangeError, refetch } = useQuery<ExchangeRateData>({
     queryKey: ["/api/exchange-rate"],
@@ -53,9 +62,31 @@ export default function Home() {
 
   const isValidCalculation = result.eurValue > 0 && isFinite(result.eurValue);
 
+  const handleExportImage = async () => {
+    if (!calculatorRef.current) return;
+    
+    setIsExporting(true);
+    try {
+      const canvas = await html2canvas(calculatorRef.current, {
+        backgroundColor: "#e8ede9",
+        scale: 2,
+        useCORS: true,
+      });
+      
+      const link = document.createElement("a");
+      link.download = `otel-degerleme-${new Date().toISOString().split("T")[0]}.jpg`;
+      link.href = canvas.toDataURL("image/jpeg", 0.95);
+      link.click();
+    } catch (error) {
+      console.error("Export error:", error);
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-background">
-      <div className="max-w-4xl mx-auto px-4 py-8 md:py-12 lg:py-16">
+      <div ref={calculatorRef} className="max-w-4xl mx-auto px-4 py-8 md:py-12 lg:py-16">
         <header className="text-center mb-8 md:mb-12">
           <div className="flex items-center justify-center gap-3 mb-4">
             <div className="p-3 bg-primary/10 rounded-lg">
@@ -65,14 +96,11 @@ export default function Home() {
               Otel Değerleme
             </h1>
           </div>
-          <p className="text-muted-foreground text-base md:text-lg max-w-2xl mx-auto">
-            Otelin potansiyel değerini profesyonel bir şekilde hesaplayın
-          </p>
         </header>
 
         <Card className="mb-6 border-primary/20">
           <CardContent className="p-4 md:p-6">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="flex items-center gap-3">
                 <div className="p-2 bg-chart-2/10 rounded-lg">
                   <Euro className="w-5 h-5 text-chart-2" />
@@ -93,31 +121,46 @@ export default function Home() {
                       </Badge>
                     </div>
                   )}
+                  <div className="flex items-center gap-2 mt-1">
+                    <button
+                      onClick={() => refetch()}
+                      className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
+                      data-testid="button-refresh-rate"
+                    >
+                      <RefreshCw className="w-3 h-3" />
+                      Yenile
+                    </button>
+                    <a
+                      href="https://www.tcmb.gov.tr/wps/wcm/connect/tr/tcmb+tr/main+page+site+area/bugun"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-1 text-xs text-primary hover:underline"
+                      data-testid="link-tcmb"
+                    >
+                      TCMB <ExternalLink className="w-3 h-3" />
+                    </a>
+                  </div>
                 </div>
               </div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <button
-                  onClick={() => refetch()}
-                  className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
-                  data-testid="button-refresh-rate"
-                >
-                  <RefreshCw className="w-4 h-4" />
-                  Yenile
-                </button>
-                <a
-                  href="https://www.tcmb.gov.tr/wps/wcm/connect/tr/tcmb+tr/main+page+site+area/bugun"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-1.5 text-sm text-primary hover:underline"
-                  data-testid="link-tcmb"
-                >
-                  TCMB <ExternalLink className="w-3.5 h-3.5" />
-                </a>
-                {exchangeData?.lastUpdated && (
-                  <span className="text-xs text-muted-foreground">
-                    {new Date(exchangeData.lastUpdated).toLocaleTimeString("tr-TR")}
-                  </span>
-                )}
+
+              <div className="space-y-2">
+                <Label htmlFor="manualExchangeRate" className="flex items-center gap-2 text-sm font-medium">
+                  <Euro className="w-4 h-4 text-muted-foreground" />
+                  Manuel Kur (opsiyonel)
+                </Label>
+                <Input
+                  id="manualExchangeRate"
+                  type="number"
+                  step="0.01"
+                  value={manualExchangeRate ?? ""}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setManualExchangeRate(val ? Number(val) : null);
+                  }}
+                  className="h-12 text-base"
+                  placeholder="Boş = güncel kur"
+                  data-testid="input-manual-exchange-rate"
+                />
               </div>
             </div>
           </CardContent>
@@ -210,26 +253,6 @@ export default function Home() {
               </div>
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="manualExchangeRate" className="flex items-center gap-2 text-sm font-medium">
-                <Euro className="w-4 h-4 text-muted-foreground" />
-                Manuel Kur (opsiyonel)
-              </Label>
-              <Input
-                id="manualExchangeRate"
-                type="number"
-                step="0.01"
-                value={manualExchangeRate ?? ""}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  setManualExchangeRate(val ? Number(val) : null);
-                }}
-                className="h-12 text-base"
-                placeholder="Boş bırakırsanız güncel kur kullanılır"
-                data-testid="input-manual-exchange-rate"
-              />
-            </div>
-
             <div className="space-y-6 pt-4 border-t">
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
@@ -295,7 +318,7 @@ export default function Home() {
           </CardContent>
         </Card>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 mb-8">
           <Card className="border-primary/30 bg-gradient-to-br from-primary/5 to-primary/10">
             <CardContent className="p-6 md:p-8 text-center">
               <div className="flex items-center justify-center gap-2 mb-3">
@@ -333,10 +356,22 @@ export default function Home() {
           </Card>
         </div>
 
+        <div className="flex justify-center">
+          <Button
+            onClick={handleExportImage}
+            disabled={isExporting}
+            size="lg"
+            className="gap-2"
+            data-testid="button-export-image"
+          >
+            <Download className="w-5 h-5" />
+            {isExporting ? "Dışa Aktarılıyor..." : "Görüntüyü Kaydet"}
+          </Button>
+        </div>
+
         <footer className="mt-12 text-center text-sm text-muted-foreground">
           <p>
             Bu hesaplama aracı, otelin potansiyel değerini tahmin etmek için kullanılır.
-            <br />
             Sonuçlar yalnızca bilgilendirme amaçlıdır.
           </p>
         </footer>
