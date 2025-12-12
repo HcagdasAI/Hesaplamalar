@@ -196,7 +196,7 @@ export default function AkaryakitIstasyonuDegerleme() {
                         data-testid={`input-fuel-price-${index}`}
                       />
                     </td>
-                    <td className={cellClass + " text-right font-medium text-muted-foreground"} data-testid={`text-fuel-price-novat-${index}`}>
+                    <td className={cellClass + " text-right font-bold"} data-testid={`text-fuel-price-novat-${index}`}>
                       {formatDecimal(fuel.priceWithoutVat)}
                     </td>
                     <td className={inputCellClass}>
@@ -333,14 +333,14 @@ export default function AkaryakitIstasyonuDegerleme() {
                         data-testid={`input-fuel-p3-${index}`}
                       />
                     </td>
-                    <td className={cellClass + " text-right font-medium"} data-testid={`text-fuel-daily-${index}`}>{formatNumber(fuel.avgDailySales)}</td>
-                    <td className={cellClass + " text-right"} data-testid={`text-fuel-revenue-${index}`}>{formatNumber(fuel.annualRevenue)}</td>
-                    <td className={cellClass + " text-right font-semibold text-blue-600 dark:text-blue-400"} data-testid={`text-fuel-profit-${index}`}>{formatNumber(fuel.annualProfit)}</td>
+                    <td className={cellClass + " text-right font-bold"} data-testid={`text-fuel-daily-${index}`}>{formatNumber(fuel.avgDailySales)}</td>
+                    <td className={cellClass + " text-right font-bold"} data-testid={`text-fuel-revenue-${index}`}>{formatNumber(fuel.annualRevenue)}</td>
+                    <td className={cellClass + " text-right font-bold text-blue-600 dark:text-blue-400"} data-testid={`text-fuel-profit-${index}`}>{formatNumber(fuel.annualProfit)}</td>
                   </tr>
                 ))}
                 <tr className="bg-gradient-to-r from-blue-50 to-cyan-50 dark:from-blue-950/30 dark:to-cyan-950/30">
-                  <td colSpan={6} className={cellClass + " text-right font-semibold"}>Yakıt Satışları Toplam</td>
-                  <td className={cellClass + " text-right font-bold text-blue-600 dark:text-blue-400"} data-testid="text-total-fuel-profit">{formatNumber(totalFuelProfit)}</td>
+                  <td colSpan={6} className={cellClass + " text-right font-bold"}>Yakıt Satışları Toplam</td>
+                  <td className={cellClass + " text-right font-black text-blue-600 dark:text-blue-400"} data-testid="text-total-fuel-profit">{formatNumber(totalFuelProfit)}</td>
                 </tr>
               </tbody>
             </table>
@@ -389,13 +389,13 @@ export default function AkaryakitIstasyonuDegerleme() {
                         data-testid={`input-${item.id}-margin`}
                       />
                     </td>
-                    <td className={cellClass + " text-right"}>{formatNumber(item.annualRevenue)}</td>
-                    <td className={cellClass + " text-right font-semibold text-green-600 dark:text-green-400"} data-testid={`text-${item.id}-profit`}>{formatNumber(item.annualProfit)}</td>
+                    <td className={cellClass + " text-right font-bold"}>{formatNumber(item.annualRevenue)}</td>
+                    <td className={cellClass + " text-right font-bold text-green-600 dark:text-green-400"} data-testid={`text-${item.id}-profit`}>{formatNumber(item.annualProfit)}</td>
                   </tr>
                 ))}
                 <tr className="bg-gradient-to-r from-green-50 to-emerald-50 dark:from-green-950/30 dark:to-emerald-950/30">
-                  <td colSpan={4} className={cellClass + " text-right font-semibold"}>Diğer Gelirler Toplam</td>
-                  <td className={cellClass + " text-right font-bold text-green-600 dark:text-green-400"} data-testid="text-total-additional-profit">{formatNumber(totalAdditionalProfit)}</td>
+                  <td colSpan={4} className={cellClass + " text-right font-bold"}>Diğer Gelirler Toplam</td>
+                  <td className={cellClass + " text-right font-black text-green-600 dark:text-green-400"} data-testid="text-total-additional-profit">{formatNumber(totalAdditionalProfit)}</td>
                 </tr>
               </tbody>
             </table>
@@ -444,7 +444,7 @@ export default function AkaryakitIstasyonuDegerleme() {
                         data-testid={`input-${unit.id}-rent`}
                       />
                     </td>
-                    <td className={cellClass + " text-right"}>{formatNumber(unit.monthlyRent)}</td>
+                    <td className={cellClass + " text-right font-bold"}>{formatNumber(unit.monthlyRent)}</td>
                     <td className={inputCellClass}>
                       <Input
                         type="number"
@@ -456,12 +456,12 @@ export default function AkaryakitIstasyonuDegerleme() {
                         data-testid={`input-${unit.id}-occ`}
                       />
                     </td>
-                    <td className={cellClass + " text-right font-semibold text-purple-600 dark:text-purple-400"} data-testid={`text-${unit.id}-annual`}>{formatNumber(unit.annualRent)}</td>
+                    <td className={cellClass + " text-right font-bold text-purple-600 dark:text-purple-400"} data-testid={`text-${unit.id}-annual`}>{formatNumber(unit.annualRent)}</td>
                   </tr>
                 ))}
                 <tr className="bg-gradient-to-r from-purple-50 to-violet-50 dark:from-purple-950/30 dark:to-violet-950/30">
-                  <td colSpan={5} className={cellClass + " text-right font-semibold"}>Kira Gelirleri Toplam</td>
-                  <td className={cellClass + " text-right font-bold text-purple-600 dark:text-purple-400"} data-testid="text-total-rental">{formatNumber(totalRentalIncome)}</td>
+                  <td colSpan={5} className={cellClass + " text-right font-bold"}>Kira Gelirleri Toplam</td>
+                  <td className={cellClass + " text-right font-black text-purple-600 dark:text-purple-400"} data-testid="text-total-rental">{formatNumber(totalRentalIncome)}</td>
                 </tr>
               </tbody>
             </table>
