@@ -7,6 +7,7 @@ A multi-page professional valuation calculator application. Users can access dif
 ### Available Calculators
 - **Otel Değerleme** (/otel-degerleme): Hotel valuation based on room count, price, occupancy rate, profit margin, and discount rate
 - **Akaryakıt İstasyonu Değerleme** (/akaryakit-istasyonu-degerleme): Fuel station valuation based on daily sales volume, price per liter, profit margin, and discount rate
+- **Arsa Değerleme** (/arsa-degerleme): Land valuation with two input modes (manual entry vs floor table) and two calculation methods (Girişimci Karı vs Kat Karşılığı)
 
 ## User Preferences
 
