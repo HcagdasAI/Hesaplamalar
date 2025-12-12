@@ -2,7 +2,8 @@ import { useState, useMemo, useRef } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Fuel, Plus, Trash2, TrendingUp, Store, Building, Calculator } from "lucide-react";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { Fuel, Plus, Trash2, TrendingUp, Store, Building, Calculator, ChevronDown } from "lucide-react";
 
 import { CalculatorLayout } from "@/components/calculators/calculator-layout";
 import { ExportButton } from "@/components/calculators/export-button";
@@ -65,6 +66,8 @@ export default function AkaryakitIstasyonuDegerleme() {
   const [additionalIncome, setAdditionalIncome] = useState<AdditionalIncome[]>(DEFAULT_ADDITIONAL_INCOME);
   const [rentalUnits, setRentalUnits] = useState<RentalUnit[]>(DEFAULT_RENTAL_UNITS);
   const [capRate, setCapRate] = useState(9);
+  const [additionalOpen, setAdditionalOpen] = useState(true);
+  const [rentalOpen, setRentalOpen] = useState(true);
 
   const totalPeriodDays = period1Days + period2Days + period3Days;
 
@@ -347,126 +350,146 @@ export default function AkaryakitIstasyonuDegerleme() {
           </CardContent>
         </Card>
 
-        {/* Additional Income Table */}
-        <Card className="mb-4 overflow-hidden shadow-sm">
-          <div className="bg-gradient-to-r from-green-500/10 to-emerald-500/10 px-4 py-2 border-b flex items-center gap-2">
-            <Store className="w-4 h-4 text-green-600" />
-            <span className="font-semibold text-sm">Market, Lokanta vb. Satışları</span>
-          </div>
-          <CardContent className="p-0">
-            <table className="w-full border-collapse">
-              <thead>
-                <tr>
-                  <th className={headerCellClass}>Gelir Türü</th>
-                  <th className={headerCellClass}>Günlük Ciro (TL)</th>
-                  <th className={headerCellClass}>Kar Oranı (%)</th>
-                  <th className={headerCellClass}>Yıllık Ciro (TL)</th>
-                  <th className={headerCellClass}>Yıllık Kar (TL)</th>
-                </tr>
-              </thead>
-              <tbody>
-                {additionalCalculations.map((item) => (
-                  <tr key={item.id} className="hover:bg-muted/30 transition-colors">
-                    <td className={cellClass + " font-medium"}>{item.name}</td>
-                    <td className={inputCellClass}>
-                      <Input
-                        type="number"
-                        min="0"
-                        value={item.dailyRevenue}
-                        onChange={(e) => updateAdditionalIncome(item.id, "dailyRevenue", Math.max(0, Number(e.target.value)))}
-                        className={`border-0 h-9 text-sm text-right rounded-none focus-visible:ring-1 focus-visible:ring-inset ${inputStyle}`}
-                        data-testid={`input-${item.id}-daily`}
-                      />
-                    </td>
-                    <td className={inputCellClass}>
-                      <Input
-                        type="number"
-                        min="0"
-                        max="100"
-                        value={item.profitMargin}
-                        onChange={(e) => updateAdditionalIncome(item.id, "profitMargin", clamp(Number(e.target.value), 0, 100))}
-                        className={`border-0 h-9 text-sm text-right rounded-none focus-visible:ring-1 focus-visible:ring-inset ${inputStyle}`}
-                        data-testid={`input-${item.id}-margin`}
-                      />
-                    </td>
-                    <td className={cellClass + " text-right font-bold"}>{formatNumber(item.annualRevenue)}</td>
-                    <td className={cellClass + " text-right font-bold text-green-600 dark:text-green-400"} data-testid={`text-${item.id}-profit`}>{formatNumber(item.annualProfit)}</td>
-                  </tr>
-                ))}
-                <tr className="bg-gradient-to-r from-green-50 to-emerald-50 dark:from-green-950/30 dark:to-emerald-950/30">
-                  <td colSpan={4} className={cellClass + " text-right font-bold"}>Diğer Gelirler Toplam</td>
-                  <td className={cellClass + " text-right font-black text-green-600 dark:text-green-400"} data-testid="text-total-additional-profit">{formatNumber(totalAdditionalProfit)}</td>
-                </tr>
-              </tbody>
-            </table>
-          </CardContent>
-        </Card>
+        {/* Additional Income Table - Collapsible */}
+        <Collapsible open={additionalOpen} onOpenChange={setAdditionalOpen}>
+          <Card className="mb-4 overflow-hidden shadow-sm">
+            <CollapsibleTrigger asChild>
+              <div className="bg-gradient-to-r from-green-500/10 to-emerald-500/10 px-4 py-2 border-b flex items-center justify-between cursor-pointer hover:bg-green-500/20 transition-colors" data-testid="trigger-additional">
+                <div className="flex items-center gap-2">
+                  <Store className="w-4 h-4 text-green-600" />
+                  <span className="font-semibold text-sm">Market, Lokanta vb. Satışları</span>
+                  <span className="text-xs text-muted-foreground ml-2">Toplam: {formatNumber(totalAdditionalProfit)} TL</span>
+                </div>
+                <ChevronDown className={`w-4 h-4 text-muted-foreground transition-transform ${additionalOpen ? "rotate-180" : ""}`} />
+              </div>
+            </CollapsibleTrigger>
+            <CollapsibleContent>
+              <CardContent className="p-0">
+                <table className="w-full border-collapse">
+                  <thead>
+                    <tr>
+                      <th className={headerCellClass}>Gelir Türü</th>
+                      <th className={headerCellClass}>Günlük Ciro (TL)</th>
+                      <th className={headerCellClass}>Kar Oranı (%)</th>
+                      <th className={headerCellClass}>Yıllık Ciro (TL)</th>
+                      <th className={headerCellClass}>Yıllık Kar (TL)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {additionalCalculations.map((item) => (
+                      <tr key={item.id} className="hover:bg-muted/30 transition-colors">
+                        <td className={cellClass + " font-medium"}>{item.name}</td>
+                        <td className={inputCellClass}>
+                          <Input
+                            type="number"
+                            min="0"
+                            value={item.dailyRevenue}
+                            onChange={(e) => updateAdditionalIncome(item.id, "dailyRevenue", Math.max(0, Number(e.target.value)))}
+                            className={`border-0 h-9 text-sm text-right rounded-none focus-visible:ring-1 focus-visible:ring-inset ${inputStyle}`}
+                            data-testid={`input-${item.id}-daily`}
+                          />
+                        </td>
+                        <td className={inputCellClass}>
+                          <Input
+                            type="number"
+                            min="0"
+                            max="100"
+                            value={item.profitMargin}
+                            onChange={(e) => updateAdditionalIncome(item.id, "profitMargin", clamp(Number(e.target.value), 0, 100))}
+                            className={`border-0 h-9 text-sm text-right rounded-none focus-visible:ring-1 focus-visible:ring-inset ${inputStyle}`}
+                            data-testid={`input-${item.id}-margin`}
+                          />
+                        </td>
+                        <td className={cellClass + " text-right font-bold"}>{formatNumber(item.annualRevenue)}</td>
+                        <td className={cellClass + " text-right font-bold text-green-600 dark:text-green-400"} data-testid={`text-${item.id}-profit`}>{formatNumber(item.annualProfit)}</td>
+                      </tr>
+                    ))}
+                    <tr className="bg-gradient-to-r from-green-50 to-emerald-50 dark:from-green-950/30 dark:to-emerald-950/30">
+                      <td colSpan={4} className={cellClass + " text-right font-bold"}>Diğer Gelirler Toplam</td>
+                      <td className={cellClass + " text-right font-black text-green-600 dark:text-green-400"} data-testid="text-total-additional-profit">{formatNumber(totalAdditionalProfit)}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </CardContent>
+            </CollapsibleContent>
+          </Card>
+        </Collapsible>
 
-        {/* Rental Income Table */}
-        <Card className="mb-4 overflow-hidden shadow-sm">
-          <div className="bg-gradient-to-r from-purple-500/10 to-violet-500/10 px-4 py-2 border-b flex items-center gap-2">
-            <Building className="w-4 h-4 text-purple-600" />
-            <span className="font-semibold text-sm">Kira Geliri</span>
-          </div>
-          <CardContent className="p-0">
-            <table className="w-full border-collapse">
-              <thead>
-                <tr>
-                  <th className={headerCellClass + " min-w-[120px]"}>Birim</th>
-                  <th className={headerCellClass + " w-16"}>M²</th>
-                  <th className={headerCellClass + " w-20"}>TL/m²</th>
-                  <th className={headerCellClass}>Aylık Kira (TL)</th>
-                  <th className={headerCellClass + " w-20"}>Kar Oranı (%)</th>
-                  <th className={headerCellClass}>Yıllık Kira (TL)</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rentalCalculations.map((unit) => (
-                  <tr key={unit.id} className="hover:bg-muted/30 transition-colors">
-                    <td className={cellClass + " font-medium"}>{unit.name}</td>
-                    <td className={inputCellClass}>
-                      <Input
-                        type="number"
-                        min="0"
-                        value={unit.m2}
-                        onChange={(e) => updateRentalUnit(unit.id, "m2", Math.max(0, Number(e.target.value)))}
-                        className={`border-0 h-9 text-sm text-right rounded-none focus-visible:ring-1 focus-visible:ring-inset ${inputStyle}`}
-                        data-testid={`input-${unit.id}-m2`}
-                      />
-                    </td>
-                    <td className={inputCellClass}>
-                      <Input
-                        type="number"
-                        min="0"
-                        value={unit.unitRent}
-                        onChange={(e) => updateRentalUnit(unit.id, "unitRent", Math.max(0, Number(e.target.value)))}
-                        className={`border-0 h-9 text-sm text-right rounded-none focus-visible:ring-1 focus-visible:ring-inset ${inputStyle}`}
-                        data-testid={`input-${unit.id}-rent`}
-                      />
-                    </td>
-                    <td className={cellClass + " text-right font-bold"}>{formatNumber(unit.monthlyRent)}</td>
-                    <td className={inputCellClass}>
-                      <Input
-                        type="number"
-                        min="0"
-                        max="100"
-                        value={unit.occupancyRate}
-                        onChange={(e) => updateRentalUnit(unit.id, "occupancyRate", clamp(Number(e.target.value), 0, 100))}
-                        className={`border-0 h-9 text-sm text-right rounded-none focus-visible:ring-1 focus-visible:ring-inset ${inputStyle}`}
-                        data-testid={`input-${unit.id}-occ`}
-                      />
-                    </td>
-                    <td className={cellClass + " text-right font-bold text-purple-600 dark:text-purple-400"} data-testid={`text-${unit.id}-annual`}>{formatNumber(unit.annualRent)}</td>
-                  </tr>
-                ))}
-                <tr className="bg-gradient-to-r from-purple-50 to-violet-50 dark:from-purple-950/30 dark:to-violet-950/30">
-                  <td colSpan={5} className={cellClass + " text-right font-bold"}>Kira Gelirleri Toplam</td>
-                  <td className={cellClass + " text-right font-black text-purple-600 dark:text-purple-400"} data-testid="text-total-rental">{formatNumber(totalRentalIncome)}</td>
-                </tr>
-              </tbody>
-            </table>
-          </CardContent>
-        </Card>
+        {/* Rental Income Table - Collapsible */}
+        <Collapsible open={rentalOpen} onOpenChange={setRentalOpen}>
+          <Card className="mb-4 overflow-hidden shadow-sm">
+            <CollapsibleTrigger asChild>
+              <div className="bg-gradient-to-r from-purple-500/10 to-violet-500/10 px-4 py-2 border-b flex items-center justify-between cursor-pointer hover:bg-purple-500/20 transition-colors" data-testid="trigger-rental">
+                <div className="flex items-center gap-2">
+                  <Building className="w-4 h-4 text-purple-600" />
+                  <span className="font-semibold text-sm">Kira Geliri</span>
+                  <span className="text-xs text-muted-foreground ml-2">Toplam: {formatNumber(totalRentalIncome)} TL</span>
+                </div>
+                <ChevronDown className={`w-4 h-4 text-muted-foreground transition-transform ${rentalOpen ? "rotate-180" : ""}`} />
+              </div>
+            </CollapsibleTrigger>
+            <CollapsibleContent>
+              <CardContent className="p-0">
+                <table className="w-full border-collapse">
+                  <thead>
+                    <tr>
+                      <th className={headerCellClass + " min-w-[120px]"}>Birim</th>
+                      <th className={headerCellClass + " w-16"}>M²</th>
+                      <th className={headerCellClass + " w-20"}>TL/m²</th>
+                      <th className={headerCellClass}>Aylık Kira (TL)</th>
+                      <th className={headerCellClass + " w-20"}>Kar Oranı (%)</th>
+                      <th className={headerCellClass}>Yıllık Kira (TL)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rentalCalculations.map((unit) => (
+                      <tr key={unit.id} className="hover:bg-muted/30 transition-colors">
+                        <td className={cellClass + " font-medium"}>{unit.name}</td>
+                        <td className={inputCellClass}>
+                          <Input
+                            type="number"
+                            min="0"
+                            value={unit.m2}
+                            onChange={(e) => updateRentalUnit(unit.id, "m2", Math.max(0, Number(e.target.value)))}
+                            className={`border-0 h-9 text-sm text-right rounded-none focus-visible:ring-1 focus-visible:ring-inset ${inputStyle}`}
+                            data-testid={`input-${unit.id}-m2`}
+                          />
+                        </td>
+                        <td className={inputCellClass}>
+                          <Input
+                            type="number"
+                            min="0"
+                            value={unit.unitRent}
+                            onChange={(e) => updateRentalUnit(unit.id, "unitRent", Math.max(0, Number(e.target.value)))}
+                            className={`border-0 h-9 text-sm text-right rounded-none focus-visible:ring-1 focus-visible:ring-inset ${inputStyle}`}
+                            data-testid={`input-${unit.id}-rent`}
+                          />
+                        </td>
+                        <td className={cellClass + " text-right font-bold"}>{formatNumber(unit.monthlyRent)}</td>
+                        <td className={inputCellClass}>
+                          <Input
+                            type="number"
+                            min="0"
+                            max="100"
+                            value={unit.occupancyRate}
+                            onChange={(e) => updateRentalUnit(unit.id, "occupancyRate", clamp(Number(e.target.value), 0, 100))}
+                            className={`border-0 h-9 text-sm text-right rounded-none focus-visible:ring-1 focus-visible:ring-inset ${inputStyle}`}
+                            data-testid={`input-${unit.id}-occ`}
+                          />
+                        </td>
+                        <td className={cellClass + " text-right font-bold text-purple-600 dark:text-purple-400"} data-testid={`text-${unit.id}-annual`}>{formatNumber(unit.annualRent)}</td>
+                      </tr>
+                    ))}
+                    <tr className="bg-gradient-to-r from-purple-50 to-violet-50 dark:from-purple-950/30 dark:to-violet-950/30">
+                      <td colSpan={5} className={cellClass + " text-right font-bold"}>Kira Gelirleri Toplam</td>
+                      <td className={cellClass + " text-right font-black text-purple-600 dark:text-purple-400"} data-testid="text-total-rental">{formatNumber(totalRentalIncome)}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </CardContent>
+            </CollapsibleContent>
+          </Card>
+        </Collapsible>
 
         {/* Capitalization Section - Prominent */}
         <Card className="mb-4 overflow-hidden shadow-lg border-2 border-primary/30">
