@@ -7,6 +7,7 @@ import NotFound from "@/pages/not-found";
 import Home from "@/pages/home";
 import OtelDegerleme from "@/pages/otel-degerleme";
 import AkaryakitIstasyonuDegerleme from "@/pages/akaryakit-istasyonu-degerleme";
+import ArsaDegerleme from "@/pages/arsa-degerleme";
 
 function Router() {
   return (
@@ -14,6 +15,7 @@ function Router() {
       <Route path="/" component={Home} />
       <Route path="/otel-degerleme" component={OtelDegerleme} />
       <Route path="/akaryakit-istasyonu-degerleme" component={AkaryakitIstasyonuDegerleme} />
+      <Route path="/arsa-degerleme" component={ArsaDegerleme} />
       <Route component={NotFound} />
     </Switch>
   );

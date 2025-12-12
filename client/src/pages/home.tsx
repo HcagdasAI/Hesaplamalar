@@ -1,6 +1,6 @@
 import { Link } from "wouter";
 import { Card, CardContent } from "@/components/ui/card";
-import { Building2, Fuel, Calculator } from "lucide-react";
+import { Building2, Fuel, Calculator, MapPin } from "lucide-react";
 
 const calculators = [
   {
@@ -20,6 +20,15 @@ const calculators = [
     href: "/akaryakit-istasyonu-degerleme",
     color: "text-chart-2",
     bgColor: "bg-chart-2/10",
+  },
+  {
+    id: "arsa-degerleme",
+    title: "Arsa Değerleme",
+    description: "Arsa yatırımlarınızın potansiyel değerini hesaplayın. Emsal karşılaştırma yöntemi ile değerleme.",
+    icon: MapPin,
+    href: "/arsa-degerleme",
+    color: "text-chart-3",
+    bgColor: "bg-chart-3/10",
   },
 ];
 
