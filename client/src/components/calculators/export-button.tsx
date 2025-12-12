@@ -20,11 +20,58 @@ export function ExportButton({
     
     setIsExporting(true);
     try {
-      const canvas = await html2canvas(targetRef.current, {
-        backgroundColor: "#dfe6e0",
+      const container = targetRef.current;
+      const inputs = container.querySelectorAll('input');
+      const inputData: { input: HTMLInputElement; originalDisplay: string; placeholder: HTMLSpanElement }[] = [];
+      
+      inputs.forEach((input) => {
+        const value = input.value || '0';
+        const placeholder = document.createElement('span');
+        placeholder.textContent = value;
+        placeholder.style.cssText = `
+          display: inline-flex;
+          align-items: center;
+          justify-content: ${input.style.textAlign === 'center' ? 'center' : 'flex-end'};
+          width: 100%;
+          height: 100%;
+          padding: 0 12px;
+          font-size: 14px;
+          font-weight: inherit;
+          color: inherit;
+          background: transparent;
+        `;
+        
+        if (input.classList.contains('text-center')) {
+          placeholder.style.justifyContent = 'center';
+        }
+        if (input.classList.contains('text-right')) {
+          placeholder.style.justifyContent = 'flex-end';
+        }
+        if (input.classList.contains('text-2xl')) {
+          placeholder.style.fontSize = '24px';
+          placeholder.style.fontWeight = '700';
+        }
+        
+        inputData.push({
+          input,
+          originalDisplay: input.style.display,
+          placeholder
+        });
+        
+        input.style.display = 'none';
+        input.parentNode?.insertBefore(placeholder, input);
+      });
+      
+      const canvas = await html2canvas(container, {
+        backgroundColor: "#f5f7f5",
         scale: 2,
         useCORS: true,
         logging: false,
+      });
+      
+      inputData.forEach(({ input, originalDisplay, placeholder }) => {
+        input.style.display = originalDisplay;
+        placeholder.remove();
       });
       
       const link = document.createElement("a");
