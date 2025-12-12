@@ -62,6 +62,22 @@ export function ExportButton({
         input.parentNode?.insertBefore(placeholder, input);
       });
       
+      const gradientTexts = container.querySelectorAll('.bg-clip-text');
+      const gradientTextData: { el: HTMLElement; originalStyle: string }[] = [];
+      
+      gradientTexts.forEach((el) => {
+        const htmlEl = el as HTMLElement;
+        gradientTextData.push({
+          el: htmlEl,
+          originalStyle: htmlEl.style.cssText
+        });
+        htmlEl.style.background = 'none';
+        htmlEl.style.backgroundClip = 'unset';
+        htmlEl.style.webkitBackgroundClip = 'unset';
+        htmlEl.style.webkitTextFillColor = 'unset';
+        htmlEl.style.color = 'inherit';
+      });
+      
       const canvas = await html2canvas(container, {
         backgroundColor: "#f5f7f5",
         scale: 2,
@@ -72,6 +88,10 @@ export function ExportButton({
       inputData.forEach(({ input, originalDisplay, placeholder }) => {
         input.style.display = originalDisplay;
         placeholder.remove();
+      });
+      
+      gradientTextData.forEach(({ el, originalStyle }) => {
+        el.style.cssText = originalStyle;
       });
       
       const link = document.createElement("a");
