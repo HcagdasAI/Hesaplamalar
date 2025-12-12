@@ -5,11 +5,15 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/home";
+import OtelDegerleme from "@/pages/otel-degerleme";
+import AkaryakitIstasyonuDegerleme from "@/pages/akaryakit-istasyonu-degerleme";
 
 function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
+      <Route path="/otel-degerleme" component={OtelDegerleme} />
+      <Route path="/akaryakit-istasyonu-degerleme" component={AkaryakitIstasyonuDegerleme} />
       <Route component={NotFound} />
     </Switch>
   );

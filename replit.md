@@ -1,8 +1,12 @@
-# Hotel Valuation Calculator
+# Değerleme Araçları (Valuation Tools)
 
 ## Overview
 
-A professional hotel valuation calculator built as a single-page application. Users input hotel parameters (room count, price, occupancy rate, etc.) and receive real-time property valuations in both EUR and TRY currencies. The application fetches live exchange rates from an external API and performs calculations client-side with instant feedback.
+A multi-page professional valuation calculator application. Users can access different valuation calculators (Hotel, Fuel Station) from a central home page. Each calculator allows users to input relevant parameters and receive real-time property valuations in both EUR and TRY currencies. The application fetches live exchange rates from an external API and performs calculations client-side with instant feedback.
+
+### Available Calculators
+- **Otel Değerleme** (/otel-degerleme): Hotel valuation based on room count, price, occupancy rate, profit margin, and discount rate
+- **Akaryakıt İstasyonu Değerleme** (/akaryakit-istasyonu-degerleme): Fuel station valuation based on daily sales volume, price per liter, profit margin, and discount rate
 
 ## User Preferences
 
