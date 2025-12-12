@@ -279,7 +279,7 @@ export default function AkaryakitIstasyonuDegerleme() {
                 <div className="bg-gradient-to-r from-red-500/10 to-rose-500/10 px-4 py-2 border-b flex items-center justify-between cursor-pointer hover:bg-red-500/20 transition-colors" data-testid="trigger-otv">
                   <div className="flex items-center gap-2">
                     <FileText className="w-4 h-4 text-red-600" />
-                    <span className="font-semibold text-sm">ÖTV Oranları</span>
+                    <span className="font-semibold text-sm">ÖTV Tutarları</span>
                   </div>
                   <ChevronDown className={`w-4 h-4 text-muted-foreground transition-transform ${otvTableOpen ? "rotate-180" : ""}`} />
                 </div>
@@ -327,7 +327,7 @@ export default function AkaryakitIstasyonuDegerleme() {
                     htmlFor="otv-checkbox" 
                     className="text-sm font-medium cursor-pointer select-none"
                   >
-                    ÖTV'siz değerler ile hesapla
+                    ÖTV'den arındırılmış tutarları kullan
                   </label>
                 </div>
                 {calculateWithoutOtv && (
