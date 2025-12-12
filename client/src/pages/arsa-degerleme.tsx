@@ -193,10 +193,9 @@ export default function ArsaDegerleme() {
 
   const calculations = inputMode === "manual" ? manualCalculations : tableBasedCalculations;
 
-  const SectionHeader = ({ icon: Icon, title, isOpen, onToggle }: { icon: typeof MapPin; title: string; isOpen: boolean; onToggle: () => void }) => (
+  const SectionHeader = ({ icon: Icon, title, isOpen }: { icon: typeof MapPin; title: string; isOpen: boolean }) => (
     <CollapsibleTrigger asChild>
       <button
-        onClick={onToggle}
         className="flex items-center justify-between w-full p-3 bg-gradient-to-r from-primary/20 via-primary/10 to-transparent rounded-t-md hover-elevate"
         data-testid={`button-toggle-${title.toLowerCase().replace(/\s/g, "-")}`}
       >
@@ -288,7 +287,7 @@ export default function ArsaDegerleme() {
           <div className="space-y-4">
             <Collapsible open={arsaOpen} onOpenChange={setArsaOpen}>
               <Card>
-                <SectionHeader icon={MapPin} title="ARSA BİLGİLERİ" isOpen={arsaOpen} onToggle={() => setArsaOpen(!arsaOpen)} />
+                <SectionHeader icon={MapPin} title="ARSA BİLGİLERİ" isOpen={arsaOpen} />
                 <CollapsibleContent>
                   <CardContent className="p-4 pt-2">
                     <InputRow label="Brüt Arsa Alanı" value={brutArsaAlani} onChange={setBrutArsaAlani} suffix="m²" />
@@ -303,7 +302,7 @@ export default function ArsaDegerleme() {
               <>
                 <Collapsible open={konutOpen} onOpenChange={setKonutOpen}>
                   <Card>
-                    <SectionHeader icon={Home} title="KONUT BİLGİLERİ" isOpen={konutOpen} onToggle={() => setKonutOpen(!konutOpen)} />
+                    <SectionHeader icon={Home} title="KONUT BİLGİLERİ" isOpen={konutOpen} />
                     <CollapsibleContent>
                       <CardContent className="p-4 pt-2">
                         <InputRow label="Konut Alanı" value={konutAlani} onChange={setKonutAlani} suffix="m²" />
@@ -315,7 +314,7 @@ export default function ArsaDegerleme() {
 
                 <Collapsible open={dukkanOpen} onOpenChange={setDukkanOpen}>
                   <Card>
-                    <SectionHeader icon={Store} title="DÜKKAN BİLGİLERİ" isOpen={dukkanOpen} onToggle={() => setDukkanOpen(!dukkanOpen)} />
+                    <SectionHeader icon={Store} title="DÜKKAN BİLGİLERİ" isOpen={dukkanOpen} />
                     <CollapsibleContent>
                       <CardContent className="p-4 pt-2">
                         <InputRow label="Dükkan Alanı" value={dukkanAlani} onChange={setDukkanAlani} suffix="m²" />
@@ -329,7 +328,7 @@ export default function ArsaDegerleme() {
 
             <Collapsible open={maliyetOpen} onOpenChange={setMaliyetOpen}>
               <Card>
-                <SectionHeader icon={Wrench} title="MALİYET BİLGİLERİ" isOpen={maliyetOpen} onToggle={() => setMaliyetOpen(!maliyetOpen)} />
+                <SectionHeader icon={Wrench} title="MALİYET BİLGİLERİ" isOpen={maliyetOpen} />
                 <CollapsibleContent>
                   <CardContent className="p-4 pt-2">
                     {inputMode === "manual" && (
