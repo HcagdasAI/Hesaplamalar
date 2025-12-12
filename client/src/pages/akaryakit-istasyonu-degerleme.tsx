@@ -412,11 +412,11 @@ export default function AkaryakitIstasyonuDegerleme() {
             <table className="w-full border-collapse">
               <thead>
                 <tr>
-                  <th className={headerCellClass}>Birim</th>
-                  <th className={headerCellClass}>M²</th>
-                  <th className={headerCellClass}>Birim Kira (TL/m²)</th>
+                  <th className={headerCellClass + " min-w-[120px]"}>Birim</th>
+                  <th className={headerCellClass + " w-16"}>M²</th>
+                  <th className={headerCellClass + " w-20"}>TL/m²</th>
                   <th className={headerCellClass}>Aylık Kira (TL)</th>
-                  <th className={headerCellClass}>Doluluk (%)</th>
+                  <th className={headerCellClass + " w-20"}>Kar Oranı (%)</th>
                   <th className={headerCellClass}>Yıllık Kira (TL)</th>
                 </tr>
               </thead>
