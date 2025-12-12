@@ -506,7 +506,7 @@ export default function AkaryakitIstasyonuDegerleme() {
               <div className="p-6 text-center bg-gradient-to-b from-background to-muted/20">
                 <div className="text-xs text-muted-foreground uppercase tracking-wide mb-2">Kapitalizasyon Oranı</div>
                 <div className="flex items-center justify-center gap-1">
-                  <span className="text-2xl font-bold">%</span>
+                  <span className="text-3xl font-bold">%</span>
                   <Input
                     type="number"
                     step="0.5"
@@ -514,7 +514,7 @@ export default function AkaryakitIstasyonuDegerleme() {
                     max="100"
                     value={capRate}
                     onChange={(e) => setCapRate(clamp(Number(e.target.value), 0, 100))}
-                    className={`w-20 h-10 text-2xl font-bold text-center border-2 border-primary/30 rounded-lg ${inputStyle}`}
+                    className={`w-24 h-12 text-3xl font-bold text-center border-2 border-primary/30 rounded-lg ${inputStyle}`}
                     data-testid="input-cap-rate"
                   />
                 </div>
