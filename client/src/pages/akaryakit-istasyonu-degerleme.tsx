@@ -2,11 +2,36 @@ import { useState, useMemo, useRef } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { Fuel, Plus, Trash2, TrendingUp, Store, Building, Calculator, ChevronDown } from "lucide-react";
+import { Fuel, Plus, Trash2, TrendingUp, Store, Building, Calculator, ChevronDown, FileText } from "lucide-react";
 
 import { CalculatorLayout } from "@/components/calculators/calculator-layout";
 import { ExportButton } from "@/components/calculators/export-button";
+
+const OTV_RATES: Record<string, number> = {
+  "KURŞUNSUZ": 11.80,
+  "KURSSUNSUZ": 11.80,
+  "BENZİN": 11.80,
+  "BENZIN": 11.80,
+  "95 OKTAN": 11.80,
+  "MOTORIN": 10.90,
+  "MOTORİN": 10.90,
+  "DIZEL": 10.90,
+  "DİZEL": 10.90,
+  "LPG": 9.20,
+  "OTOGAZ": 9.20,
+};
+
+const getOtvRate = (fuelName: string): number => {
+  const upperName = fuelName.toUpperCase().trim();
+  for (const [key, rate] of Object.entries(OTV_RATES)) {
+    if (upperName.includes(key)) {
+      return rate;
+    }
+  }
+  return 0;
+};
 
 interface FuelType {
   id: string;
@@ -68,6 +93,8 @@ export default function AkaryakitIstasyonuDegerleme() {
   const [capRate, setCapRate] = useState(9);
   const [additionalOpen, setAdditionalOpen] = useState(true);
   const [rentalOpen, setRentalOpen] = useState(true);
+  const [otvTableOpen, setOtvTableOpen] = useState(true);
+  const [calculateWithoutOtv, setCalculateWithoutOtv] = useState(false);
 
   const totalPeriodDays = period1Days + period2Days + period3Days;
 
@@ -98,12 +125,20 @@ export default function AkaryakitIstasyonuDegerleme() {
     return fuels.map((fuel) => {
       const totalLiters = fuel.period1 + fuel.period2 + fuel.period3;
       const avgDailySales = totalPeriodDays > 0 ? totalLiters / totalPeriodDays : 0;
-      const priceWithoutVat = fuel.priceWithVat / 1.20;
-      const annualRevenue = avgDailySales * 365 * priceWithoutVat;
+      
+      let priceWithoutVat = fuel.priceWithVat / 1.20;
+      const otvRate = getOtvRate(fuel.name);
+      let priceForCalculation = priceWithoutVat;
+      
+      if (calculateWithoutOtv && otvRate > 0) {
+        priceForCalculation = priceWithoutVat - otvRate;
+      }
+      
+      const annualRevenue = avgDailySales * 365 * priceForCalculation;
       const annualProfit = annualRevenue * (fuel.profitMargin / 100);
-      return { ...fuel, avgDailySales, priceWithoutVat, annualRevenue, annualProfit };
+      return { ...fuel, avgDailySales, priceWithoutVat, priceForCalculation, otvRate, annualRevenue, annualProfit };
     });
-  }, [fuels, totalPeriodDays]);
+  }, [fuels, totalPeriodDays, calculateWithoutOtv]);
 
   const totalFuelProfit = fuelCalculations.reduce((sum, f) => sum + f.annualProfit, 0);
 
@@ -160,80 +195,150 @@ export default function AkaryakitIstasyonuDegerleme() {
           <p className="text-xs text-muted-foreground">Otomasyon Kayıtları Dikkate Alınarak Hazırlanmıştır</p>
         </header>
 
-        {/* Fuel Types Section */}
-        <Card className="mb-4 overflow-hidden shadow-sm">
-          <div className="bg-gradient-to-r from-orange-500/10 to-amber-500/10 px-4 py-2 border-b flex items-center gap-2">
-            <Fuel className="w-4 h-4 text-orange-600" />
-            <span className="font-semibold text-sm">Yakıt Türleri</span>
-          </div>
-          <CardContent className="p-0">
-            <table className="w-full border-collapse">
-              <thead>
-                <tr>
-                  <th className={headerCellClass}>Yakıt Türü</th>
-                  <th className={headerCellClass}>Birim Fiyat (KDV dahil)</th>
-                  <th className={headerCellClass}>Birim Fiyat (KDV hariç)</th>
-                  <th className={headerCellClass}>Kar Oranı (%)</th>
-                  <th className={headerCellClass + " w-12"}></th>
-                </tr>
-              </thead>
-              <tbody>
-                {fuelCalculations.map((fuel, index) => (
-                  <tr key={fuel.id} className="hover:bg-muted/30 transition-colors">
-                    <td className={inputCellClass}>
-                      <Input
-                        value={fuel.name}
-                        onChange={(e) => updateFuel(fuel.id, "name", e.target.value)}
-                        className={`border-0 h-9 text-sm font-medium rounded-none focus-visible:ring-1 focus-visible:ring-inset ${inputStyle}`}
-                        data-testid={`input-fuel-name-${index}`}
-                      />
-                    </td>
-                    <td className={inputCellClass}>
-                      <Input
-                        type="number"
-                        step="0.01"
-                        min="0"
-                        value={fuel.priceWithVat}
-                        onChange={(e) => updateFuel(fuel.id, "priceWithVat", Math.max(0, Number(e.target.value)))}
-                        className={`border-0 h-9 text-sm text-right rounded-none focus-visible:ring-1 focus-visible:ring-inset ${inputStyle}`}
-                        data-testid={`input-fuel-price-${index}`}
-                      />
-                    </td>
-                    <td className={cellClass + " text-right font-bold"} data-testid={`text-fuel-price-novat-${index}`}>
-                      {formatDecimal(fuel.priceWithoutVat)}
-                    </td>
-                    <td className={inputCellClass}>
-                      <Input
-                        type="number"
-                        step="0.5"
-                        min="0"
-                        max="100"
-                        value={fuel.profitMargin}
-                        onChange={(e) => updateFuel(fuel.id, "profitMargin", clamp(Number(e.target.value), 0, 100))}
-                        className={`border-0 h-9 text-sm text-right rounded-none focus-visible:ring-1 focus-visible:ring-inset ${inputStyle}`}
-                        data-testid={`input-fuel-margin-${index}`}
-                      />
-                    </td>
-                    <td className={cellClass + " text-center"}>
-                      {fuels.length > 1 && (
-                        <Button size="icon" variant="ghost" onClick={() => removeFuel(fuel.id)} className="h-7 w-7" data-testid={`button-remove-fuel-${index}`}>
-                          <Trash2 className="w-4 h-4 text-destructive" />
-                        </Button>
-                      )}
+        {/* Fuel Types and ÖTV Table - Side by Side */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
+          {/* Fuel Types Section */}
+          <Card className="lg:col-span-2 overflow-hidden shadow-sm">
+            <div className="bg-gradient-to-r from-orange-500/10 to-amber-500/10 px-4 py-2 border-b flex items-center gap-2">
+              <Fuel className="w-4 h-4 text-orange-600" />
+              <span className="font-semibold text-sm">Yakıt Türleri</span>
+            </div>
+            <CardContent className="p-0">
+              <table className="w-full border-collapse">
+                <thead>
+                  <tr>
+                    <th className={headerCellClass}>Yakıt Türü</th>
+                    <th className={headerCellClass}>Birim Fiyat (KDV dahil)</th>
+                    <th className={headerCellClass}>Birim Fiyat (KDV hariç)</th>
+                    <th className={headerCellClass}>Kar Oranı (%)</th>
+                    <th className={headerCellClass + " w-12"}></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {fuelCalculations.map((fuel, index) => (
+                    <tr key={fuel.id} className="hover:bg-muted/30 transition-colors">
+                      <td className={inputCellClass}>
+                        <Input
+                          value={fuel.name}
+                          onChange={(e) => updateFuel(fuel.id, "name", e.target.value)}
+                          className={`border-0 h-9 text-sm font-medium rounded-none focus-visible:ring-1 focus-visible:ring-inset ${inputStyle}`}
+                          data-testid={`input-fuel-name-${index}`}
+                        />
+                      </td>
+                      <td className={inputCellClass}>
+                        <Input
+                          type="number"
+                          step="0.01"
+                          min="0"
+                          value={fuel.priceWithVat}
+                          onChange={(e) => updateFuel(fuel.id, "priceWithVat", Math.max(0, Number(e.target.value)))}
+                          className={`border-0 h-9 text-sm text-right rounded-none focus-visible:ring-1 focus-visible:ring-inset ${inputStyle}`}
+                          data-testid={`input-fuel-price-${index}`}
+                        />
+                      </td>
+                      <td className={cellClass + " text-right font-bold"} data-testid={`text-fuel-price-novat-${index}`}>
+                        {formatDecimal(fuel.priceWithoutVat)}
+                      </td>
+                      <td className={inputCellClass}>
+                        <Input
+                          type="number"
+                          step="0.5"
+                          min="0"
+                          max="100"
+                          value={fuel.profitMargin}
+                          onChange={(e) => updateFuel(fuel.id, "profitMargin", clamp(Number(e.target.value), 0, 100))}
+                          className={`border-0 h-9 text-sm text-right rounded-none focus-visible:ring-1 focus-visible:ring-inset ${inputStyle}`}
+                          data-testid={`input-fuel-margin-${index}`}
+                        />
+                      </td>
+                      <td className={cellClass + " text-center"}>
+                        {fuels.length > 1 && (
+                          <Button size="icon" variant="ghost" onClick={() => removeFuel(fuel.id)} className="h-7 w-7" data-testid={`button-remove-fuel-${index}`}>
+                            <Trash2 className="w-4 h-4 text-destructive" />
+                          </Button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                  <tr>
+                    <td colSpan={5} className="border border-border/50 p-2 text-center bg-muted/20">
+                      <Button size="sm" variant="outline" onClick={addFuel} className="h-8 gap-1.5 text-xs" data-testid="button-add-fuel">
+                        <Plus className="w-4 h-4" /> Yakıt Ekle
+                      </Button>
                     </td>
                   </tr>
-                ))}
-                <tr>
-                  <td colSpan={5} className="border border-border/50 p-2 text-center bg-muted/20">
-                    <Button size="sm" variant="outline" onClick={addFuel} className="h-8 gap-1.5 text-xs" data-testid="button-add-fuel">
-                      <Plus className="w-4 h-4" /> Yakıt Ekle
-                    </Button>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </CardContent>
-        </Card>
+                </tbody>
+              </table>
+            </CardContent>
+          </Card>
+
+          {/* ÖTV Table - Collapsible */}
+          <Collapsible open={otvTableOpen} onOpenChange={setOtvTableOpen}>
+            <Card className="overflow-hidden shadow-sm">
+              <CollapsibleTrigger asChild>
+                <div className="bg-gradient-to-r from-red-500/10 to-rose-500/10 px-4 py-2 border-b flex items-center justify-between cursor-pointer hover:bg-red-500/20 transition-colors" data-testid="trigger-otv">
+                  <div className="flex items-center gap-2">
+                    <FileText className="w-4 h-4 text-red-600" />
+                    <span className="font-semibold text-sm">ÖTV Oranları</span>
+                  </div>
+                  <ChevronDown className={`w-4 h-4 text-muted-foreground transition-transform ${otvTableOpen ? "rotate-180" : ""}`} />
+                </div>
+              </CollapsibleTrigger>
+              <CollapsibleContent>
+                <CardContent className="p-0">
+                  <table className="w-full border-collapse">
+                    <thead>
+                      <tr>
+                        <th className={headerCellClass}>Ürün</th>
+                        <th className={headerCellClass}>ÖTV (TL/L)</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr className="hover:bg-muted/30 transition-colors">
+                        <td className={cellClass + " font-medium"}>Kurşunsuz Benzin</td>
+                        <td className={cellClass + " text-right font-bold text-red-600 dark:text-red-400"}>11,80</td>
+                      </tr>
+                      <tr className="hover:bg-muted/30 transition-colors">
+                        <td className={cellClass + " font-medium"}>Motorin (Dizel)</td>
+                        <td className={cellClass + " text-right font-bold text-red-600 dark:text-red-400"}>10,90</td>
+                      </tr>
+                      <tr className="hover:bg-muted/30 transition-colors">
+                        <td className={cellClass + " font-medium"}>LPG (Otogaz)</td>
+                        <td className={cellClass + " text-right font-bold text-red-600 dark:text-red-400"}>9,20</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                  <div className="p-3 bg-muted/30 border-t text-xs text-muted-foreground text-center">
+                    3 Temmuz 2025 sonrası yaklaşık değerler
+                  </div>
+                </CardContent>
+              </CollapsibleContent>
+              
+              {/* ÖTV Checkbox */}
+              <div className="p-3 border-t bg-gradient-to-r from-amber-50 to-yellow-50 dark:from-amber-950/30 dark:to-yellow-950/30">
+                <div className="flex items-center gap-3">
+                  <Checkbox
+                    id="otv-checkbox"
+                    checked={calculateWithoutOtv}
+                    onCheckedChange={(checked) => setCalculateWithoutOtv(checked === true)}
+                    data-testid="checkbox-otv"
+                  />
+                  <label 
+                    htmlFor="otv-checkbox" 
+                    className="text-sm font-medium cursor-pointer select-none"
+                  >
+                    ÖTV'siz değerler ile hesapla
+                  </label>
+                </div>
+                {calculateWithoutOtv && (
+                  <p className="text-xs text-muted-foreground mt-2 pl-6">
+                    Hesaplamada önce %20 KDV, sonra ÖTV tutarı düşülür.
+                  </p>
+                )}
+              </div>
+            </Card>
+          </Collapsible>
+        </div>
 
         {/* Main Sales Table */}
         <Card className="mb-4 overflow-hidden shadow-sm">
