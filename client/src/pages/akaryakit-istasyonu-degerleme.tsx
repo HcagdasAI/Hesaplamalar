@@ -272,72 +272,79 @@ export default function AkaryakitIstasyonuDegerleme() {
             </CardContent>
           </Card>
 
-          {/* ÖTV Table - Collapsible */}
-          <Collapsible open={otvTableOpen} onOpenChange={setOtvTableOpen}>
-            <Card className="overflow-hidden shadow-sm">
-              <CollapsibleTrigger asChild>
-                <div className="bg-gradient-to-r from-red-500/10 to-rose-500/10 px-4 py-2 border-b flex items-center justify-between cursor-pointer hover:bg-red-500/20 transition-colors" data-testid="trigger-otv">
-                  <div className="flex items-center gap-2">
-                    <FileText className="w-4 h-4 text-red-600" />
-                    <span className="font-semibold text-sm">ÖTV Tutarları</span>
-                  </div>
-                  <ChevronDown className={`w-4 h-4 text-muted-foreground transition-transform ${otvTableOpen ? "rotate-180" : ""}`} />
+          {/* ÖTV Table - Horizontal Collapsible */}
+          <div className="flex">
+            {/* Toggle Button - Always visible */}
+            <button
+              onClick={() => setOtvTableOpen(!otvTableOpen)}
+              className="flex items-center justify-center px-1 bg-gradient-to-b from-red-500/10 to-rose-500/10 border border-border/50 rounded-l-md hover:bg-red-500/20 transition-colors"
+              data-testid="trigger-otv"
+            >
+              <ChevronDown className={`w-4 h-4 text-red-600 transition-transform duration-300 ${otvTableOpen ? "rotate-90" : "-rotate-90"}`} />
+            </button>
+            
+            {/* Collapsible Content */}
+            <div 
+              className={`transition-all duration-300 ease-in-out overflow-hidden ${otvTableOpen ? "max-w-[280px] opacity-100" : "max-w-0 opacity-0"}`}
+            >
+              <Card className="overflow-hidden shadow-sm rounded-l-none border-l-0">
+                <div className="bg-gradient-to-r from-red-500/10 to-rose-500/10 px-4 py-2 border-b flex items-center gap-2">
+                  <FileText className="w-4 h-4 text-red-600" />
+                  <span className="font-semibold text-sm whitespace-nowrap">ÖTV Tutarları</span>
                 </div>
-              </CollapsibleTrigger>
-              <CollapsibleContent>
                 <CardContent className="p-0">
                   <table className="w-full border-collapse">
                     <thead>
                       <tr>
-                        <th className={headerCellClass}>Ürün</th>
-                        <th className={headerCellClass}>ÖTV (TL/L)</th>
+                        <th className={headerCellClass + " whitespace-nowrap"}>Ürün</th>
+                        <th className={headerCellClass + " whitespace-nowrap"}>ÖTV (TL/L)</th>
                       </tr>
                     </thead>
                     <tbody>
                       <tr className="hover:bg-muted/30 transition-colors">
-                        <td className={cellClass + " font-medium"}>Kurşunsuz Benzin</td>
+                        <td className={cellClass + " font-medium whitespace-nowrap"}>Kurşunsuz Benzin</td>
                         <td className={cellClass + " text-right font-bold text-red-600 dark:text-red-400"}>11,80</td>
                       </tr>
                       <tr className="hover:bg-muted/30 transition-colors">
-                        <td className={cellClass + " font-medium"}>Motorin (Dizel)</td>
+                        <td className={cellClass + " font-medium whitespace-nowrap"}>Motorin (Dizel)</td>
                         <td className={cellClass + " text-right font-bold text-red-600 dark:text-red-400"}>10,90</td>
                       </tr>
                       <tr className="hover:bg-muted/30 transition-colors">
-                        <td className={cellClass + " font-medium"}>LPG (Otogaz)</td>
+                        <td className={cellClass + " font-medium whitespace-nowrap"}>LPG (Otogaz)</td>
                         <td className={cellClass + " text-right font-bold text-red-600 dark:text-red-400"}>9,20</td>
                       </tr>
                     </tbody>
                   </table>
-                  <div className="p-3 bg-muted/30 border-t text-xs text-muted-foreground text-center">
-                    3 Temmuz 2025 sonrası yaklaşık değerler
+                  <div className="p-2 bg-muted/30 border-t text-xs text-muted-foreground text-center whitespace-nowrap">
+                    3 Temmuz 2025 sonrası
                   </div>
                 </CardContent>
-              </CollapsibleContent>
-              
-              {/* ÖTV Checkbox */}
-              <div className="p-3 border-t bg-gradient-to-r from-amber-50 to-yellow-50 dark:from-amber-950/30 dark:to-yellow-950/30">
-                <div className="flex items-center gap-3">
-                  <Checkbox
-                    id="otv-checkbox"
-                    checked={calculateWithoutOtv}
-                    onCheckedChange={(checked) => setCalculateWithoutOtv(checked === true)}
-                    data-testid="checkbox-otv"
-                  />
-                  <label 
-                    htmlFor="otv-checkbox" 
-                    className="text-sm font-medium cursor-pointer select-none"
-                  >
-                    ÖTV'den arındırılmış tutarları kullan
-                  </label>
+                
+                {/* ÖTV Checkbox */}
+                <div className="p-3 border-t bg-gradient-to-r from-amber-50 to-yellow-50 dark:from-amber-950/30 dark:to-yellow-950/30">
+                  <div className="flex items-center gap-2">
+                    <Checkbox
+                      id="otv-checkbox"
+                      checked={calculateWithoutOtv}
+                      onCheckedChange={(checked) => setCalculateWithoutOtv(checked === true)}
+                      data-testid="checkbox-otv"
+                    />
+                    <label 
+                      htmlFor="otv-checkbox" 
+                      className="text-xs font-medium cursor-pointer select-none whitespace-nowrap"
+                    >
+                      ÖTV'den arındırılmış tutarları kullan
+                    </label>
+                  </div>
+                  {calculateWithoutOtv && (
+                    <p className="text-xs text-muted-foreground mt-2 pl-5 whitespace-nowrap">
+                      Önce KDV, sonra ÖTV düşülür.
+                    </p>
+                  )}
                 </div>
-                {calculateWithoutOtv && (
-                  <p className="text-xs text-muted-foreground mt-2 pl-6">
-                    Hesaplamada önce %20 KDV, sonra ÖTV tutarı düşülür.
-                  </p>
-                )}
-              </div>
-            </Card>
-          </Collapsible>
+              </Card>
+            </div>
+          </div>
         </div>
 
         {/* Main Sales Table */}
