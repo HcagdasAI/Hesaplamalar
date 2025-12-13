@@ -298,20 +298,18 @@ export default function ArsaDegerleme() {
 
               <div className="space-y-2">
                 <div className="grid grid-cols-12 gap-1 text-xs font-medium text-muted-foreground border-b border-border pb-2">
-                  <div className="col-span-1">#</div>
                   <div className="col-span-2">Kat</div>
                   <div className="col-span-2">Nitelik</div>
                   <div className="col-span-1 text-right">Brüt</div>
                   <div className="col-span-1 text-right">Ortak</div>
                   <div className="col-span-1 text-right">Net</div>
                   <div className="col-span-2 text-right">m²/TL</div>
-                  <div className="col-span-1 text-right">Değer</div>
+                  <div className="col-span-2 text-right">Değer</div>
                   <div className="col-span-1"></div>
                 </div>
                 
                 {tableCalculations.map((row, index) => (
                   <div key={row.id} className="grid grid-cols-12 gap-1 items-center py-1 border-b border-border/30">
-                    <div className="col-span-1 text-sm">{index}</div>
                     <div className="col-span-2">
                       <Select value={row.floor} onValueChange={(v) => updateFloorRow(row.id, "floor", v)}>
                         <SelectTrigger className="h-7 text-xs" data-testid={`select-floor-${index}`}>
@@ -368,7 +366,7 @@ export default function ArsaDegerleme() {
                         data-testid={`input-price-${index}`}
                       />
                     </div>
-                    <div className="col-span-1 text-sm text-right text-destructive font-bold truncate">
+                    <div className="col-span-2 text-sm text-right text-destructive font-bold">
                       {formatNumber(row.value)}
                     </div>
                     <div className="col-span-1 flex justify-end">
@@ -387,12 +385,12 @@ export default function ArsaDegerleme() {
                 ))}
                 
                 <div className="grid grid-cols-12 gap-1 items-center py-2 border-t-2 border-primary/30 bg-primary/5 rounded-b-md mt-2">
-                  <div className="col-span-5 font-semibold text-sm">Toplam</div>
+                  <div className="col-span-4 font-semibold text-sm">Toplam</div>
                   <div className="col-span-1 text-sm text-right font-bold">{formatNumber(tableTotals.totalFloorArea)}</div>
                   <div className="col-span-1 text-sm text-right font-bold">{formatNumber(tableTotals.totalCommonArea)}</div>
                   <div className="col-span-1 text-sm text-right font-bold text-destructive">{formatNumber(tableTotals.totalNetArea)}</div>
                   <div className="col-span-2"></div>
-                  <div className="col-span-1 text-sm text-right font-bold text-primary">{formatNumber(tableTotals.totalValue)}</div>
+                  <div className="col-span-2 text-sm text-right font-bold text-primary">{formatNumber(tableTotals.totalValue)}</div>
                   <div className="col-span-1"></div>
                 </div>
               </div>
