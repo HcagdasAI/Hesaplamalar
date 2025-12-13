@@ -213,7 +213,7 @@ export default function ArsaDegerleme() {
       <span className="text-sm text-muted-foreground">{label}</span>
       <div className="flex items-center gap-1">
         {calculated ? (
-          <span className="text-sm font-medium text-destructive" data-testid={`text-${label.toLowerCase().replace(/\s/g, "-")}`}>
+          <span className="text-base font-bold text-destructive" data-testid={`text-${label.toLowerCase().replace(/\s/g, "-")}`}>
             {formatNumber(value)}
           </span>
         ) : (
@@ -282,6 +282,123 @@ export default function ArsaDegerleme() {
             </div>
           </CardContent>
         </Card>
+
+        {inputMode === "table" && (
+          <Card className="mb-4">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-2">
+                  <Layers className="w-5 h-5 text-primary" />
+                  <h3 className="font-semibold text-sm">KAT TABLOSU</h3>
+                </div>
+                <Button size="sm" variant="outline" onClick={addFloorRow} data-testid="button-add-row">
+                  <Plus className="w-4 h-4 mr-1" /> Satır Ekle
+                </Button>
+              </div>
+
+              <div className="space-y-2">
+                <div className="grid grid-cols-12 gap-1 text-xs font-medium text-muted-foreground border-b border-border pb-2">
+                  <div className="col-span-1">#</div>
+                  <div className="col-span-2">Kat</div>
+                  <div className="col-span-2">Nitelik</div>
+                  <div className="col-span-1 text-right">Brüt</div>
+                  <div className="col-span-1 text-right">Ortak</div>
+                  <div className="col-span-1 text-right">Net</div>
+                  <div className="col-span-2 text-right">m²/TL</div>
+                  <div className="col-span-1 text-right">Değer</div>
+                  <div className="col-span-1"></div>
+                </div>
+                
+                {tableCalculations.map((row, index) => (
+                  <div key={row.id} className="grid grid-cols-12 gap-1 items-center py-1 border-b border-border/30">
+                    <div className="col-span-1 text-sm">{index}</div>
+                    <div className="col-span-2">
+                      <Select value={row.floor} onValueChange={(v) => updateFloorRow(row.id, "floor", v)}>
+                        <SelectTrigger className="h-7 text-xs" data-testid={`select-floor-${index}`}>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="BODRUM">BODRUM</SelectItem>
+                          <SelectItem value="ZEMİN">ZEMİN</SelectItem>
+                          <SelectItem value="ASMA">ASMA</SelectItem>
+                          <SelectItem value="NORMAL">NORMAL</SelectItem>
+                          <SelectItem value="ÇATI">ÇATI</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="col-span-2">
+                      <Select value={row.property} onValueChange={(v) => updateFloorRow(row.id, "property", v)}>
+                        <SelectTrigger className="h-7 text-xs" data-testid={`select-property-${index}`}>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="DÜKKAN">DÜKKAN</SelectItem>
+                          <SelectItem value="KONUT/BÜRO">KONUT/BÜRO</SelectItem>
+                          <SelectItem value="ORTAK ALAN">ORTAK ALAN</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="col-span-1">
+                      <Input
+                        type="text"
+                        value={formatNumber(row.floorArea)}
+                        onChange={(e) => updateFloorRow(row.id, "floorArea", parseNumber(e.target.value))}
+                        className="h-7 text-xs text-right px-1"
+                        data-testid={`input-floor-area-${index}`}
+                      />
+                    </div>
+                    <div className="col-span-1">
+                      <Input
+                        type="text"
+                        value={formatNumber(row.commonArea)}
+                        onChange={(e) => updateFloorRow(row.id, "commonArea", parseNumber(e.target.value))}
+                        className="h-7 text-xs text-right px-1"
+                        data-testid={`input-common-area-${index}`}
+                      />
+                    </div>
+                    <div className="col-span-1 text-sm text-right text-destructive font-bold">
+                      {formatNumber(row.netArea)}
+                    </div>
+                    <div className="col-span-2">
+                      <Input
+                        type="text"
+                        value={formatNumber(row.pricePerM2)}
+                        onChange={(e) => updateFloorRow(row.id, "pricePerM2", parseNumber(e.target.value))}
+                        className="h-7 text-xs text-right px-1"
+                        data-testid={`input-price-${index}`}
+                      />
+                    </div>
+                    <div className="col-span-1 text-sm text-right text-destructive font-bold truncate">
+                      {formatNumber(row.value)}
+                    </div>
+                    <div className="col-span-1 flex justify-end">
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        className="h-7 w-7"
+                        onClick={() => removeFloorRow(row.id)}
+                        disabled={floorRows.length <= 1}
+                        data-testid={`button-remove-row-${index}`}
+                      >
+                        <Trash2 className="w-3 h-3 text-destructive" />
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+                
+                <div className="grid grid-cols-12 gap-1 items-center py-2 border-t-2 border-primary/30 bg-primary/5 rounded-b-md mt-2">
+                  <div className="col-span-5 font-semibold text-sm">Toplam</div>
+                  <div className="col-span-1 text-sm text-right font-bold">{formatNumber(tableTotals.totalFloorArea)}</div>
+                  <div className="col-span-1 text-sm text-right font-bold">{formatNumber(tableTotals.totalCommonArea)}</div>
+                  <div className="col-span-1 text-sm text-right font-bold text-destructive">{formatNumber(tableTotals.totalNetArea)}</div>
+                  <div className="col-span-2"></div>
+                  <div className="col-span-1 text-sm text-right font-bold text-primary">{formatNumber(tableTotals.totalValue)}</div>
+                  <div className="col-span-1"></div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
 
         <div className="space-y-4">
           <div className="space-y-4">
@@ -405,123 +522,6 @@ export default function ArsaDegerleme() {
               </CardContent>
             </Card>
           </div>
-
-          {inputMode === "table" && (
-            <Card>
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="flex items-center gap-2">
-                    <Layers className="w-5 h-5 text-primary" />
-                    <h3 className="font-semibold text-sm">KAT TABLOSU</h3>
-                  </div>
-                  <Button size="sm" variant="outline" onClick={addFloorRow} data-testid="button-add-row">
-                    <Plus className="w-4 h-4 mr-1" /> Satır Ekle
-                  </Button>
-                </div>
-
-                <div className="space-y-2">
-                  <div className="grid grid-cols-12 gap-1 text-xs font-medium text-muted-foreground border-b border-border pb-2">
-                    <div className="col-span-1">#</div>
-                    <div className="col-span-2">Kat</div>
-                    <div className="col-span-2">Nitelik</div>
-                    <div className="col-span-1 text-right">Brüt</div>
-                    <div className="col-span-1 text-right">Ortak</div>
-                    <div className="col-span-1 text-right">Net</div>
-                    <div className="col-span-2 text-right">m²/TL</div>
-                    <div className="col-span-1 text-right">Değer</div>
-                    <div className="col-span-1"></div>
-                  </div>
-                  
-                  {tableCalculations.map((row, index) => (
-                    <div key={row.id} className="grid grid-cols-12 gap-1 items-center py-1 border-b border-border/30">
-                      <div className="col-span-1 text-sm">{index}</div>
-                      <div className="col-span-2">
-                        <Select value={row.floor} onValueChange={(v) => updateFloorRow(row.id, "floor", v)}>
-                          <SelectTrigger className="h-7 text-xs" data-testid={`select-floor-${index}`}>
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="BODRUM">BODRUM</SelectItem>
-                            <SelectItem value="ZEMİN">ZEMİN</SelectItem>
-                            <SelectItem value="ASMA">ASMA</SelectItem>
-                            <SelectItem value="NORMAL">NORMAL</SelectItem>
-                            <SelectItem value="ÇATI">ÇATI</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                      <div className="col-span-2">
-                        <Select value={row.property} onValueChange={(v) => updateFloorRow(row.id, "property", v)}>
-                          <SelectTrigger className="h-7 text-xs" data-testid={`select-property-${index}`}>
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="DÜKKAN">DÜKKAN</SelectItem>
-                            <SelectItem value="KONUT/BÜRO">KONUT/BÜRO</SelectItem>
-                            <SelectItem value="ORTAK ALAN">ORTAK ALAN</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                      <div className="col-span-1">
-                        <Input
-                          type="text"
-                          value={formatNumber(row.floorArea)}
-                          onChange={(e) => updateFloorRow(row.id, "floorArea", parseNumber(e.target.value))}
-                          className="h-7 text-xs text-right px-1"
-                          data-testid={`input-floor-area-${index}`}
-                        />
-                      </div>
-                      <div className="col-span-1">
-                        <Input
-                          type="text"
-                          value={formatNumber(row.commonArea)}
-                          onChange={(e) => updateFloorRow(row.id, "commonArea", parseNumber(e.target.value))}
-                          className="h-7 text-xs text-right px-1"
-                          data-testid={`input-common-area-${index}`}
-                        />
-                      </div>
-                      <div className="col-span-1 text-xs text-right text-destructive font-medium">
-                        {formatNumber(row.netArea)}
-                      </div>
-                      <div className="col-span-2">
-                        <Input
-                          type="text"
-                          value={formatNumber(row.pricePerM2)}
-                          onChange={(e) => updateFloorRow(row.id, "pricePerM2", parseNumber(e.target.value))}
-                          className="h-7 text-xs text-right px-1"
-                          data-testid={`input-price-${index}`}
-                        />
-                      </div>
-                      <div className="col-span-1 text-xs text-right text-destructive font-medium truncate">
-                        {formatNumber(row.value)}
-                      </div>
-                      <div className="col-span-1 flex justify-end">
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          className="h-7 w-7"
-                          onClick={() => removeFloorRow(row.id)}
-                          disabled={floorRows.length <= 1}
-                          data-testid={`button-remove-row-${index}`}
-                        >
-                          <Trash2 className="w-3 h-3 text-destructive" />
-                        </Button>
-                      </div>
-                    </div>
-                  ))}
-                  
-                  <div className="grid grid-cols-12 gap-1 items-center py-2 border-t-2 border-primary/30 bg-primary/5 rounded-b-md mt-2">
-                    <div className="col-span-5 font-semibold text-sm">Toplam</div>
-                    <div className="col-span-1 text-xs text-right font-semibold">{formatNumber(tableTotals.totalFloorArea)}</div>
-                    <div className="col-span-1 text-xs text-right font-semibold">{formatNumber(tableTotals.totalCommonArea)}</div>
-                    <div className="col-span-1 text-xs text-right font-semibold">{formatNumber(tableTotals.totalNetArea)}</div>
-                    <div className="col-span-2"></div>
-                    <div className="col-span-1 text-xs text-right font-bold text-primary truncate">{formatNumber(tableTotals.totalValue)}</div>
-                    <div className="col-span-1"></div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          )}
         </div>
       </div>
 
