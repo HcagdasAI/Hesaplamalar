@@ -334,7 +334,7 @@ export default function AkaryakitIstasyonuDegerleme() {
             
             {/* Collapsible Content */}
             <div 
-              className={`transition-all duration-300 ease-in-out overflow-hidden ${otvTableOpen ? "max-w-[280px] opacity-100" : "max-w-0 opacity-0"}`}
+              className={`transition-all duration-300 ease-in-out overflow-hidden ${otvTableOpen ? "max-w-[380px] opacity-100" : "max-w-0 opacity-0"}`}
             >
               <Card className="overflow-hidden shadow-sm rounded-l-none border-l-0">
                 <div className="bg-gradient-to-r from-red-500/10 to-rose-500/10 px-4 py-2 border-b flex items-center gap-2">
