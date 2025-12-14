@@ -46,17 +46,14 @@ export default function Home() {
     <div className="min-h-screen bg-background">
       <div className="max-w-4xl mx-auto px-4 py-12 md:py-16 lg:py-20">
         <header className="text-center mb-12 md:mb-16">
-          <div className="flex items-center justify-center gap-3 mb-4">
-            <div className="p-3 bg-primary/10 rounded-lg">
-              <Calculator className="w-8 h-8 text-primary" />
+          <div className="flex items-center justify-center gap-4">
+            <div className="p-4 bg-primary/10 rounded-xl">
+              <Calculator className="w-10 h-10 text-primary" />
             </div>
-            <h1 className="text-3xl md:text-4xl font-bold tracking-tight" data-testid="text-title">
+            <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight" data-testid="text-title">
               Değerleme Araçları
             </h1>
           </div>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Profesyonel değerleme hesaplayıcıları ile yatırım kararlarınızı destekleyin
-          </p>
         </header>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -88,8 +85,7 @@ export default function Home() {
 
         <footer className="mt-16 text-center text-sm text-muted-foreground">
           <p>
-            Bu hesaplama araçları, yatırımların potansiyel değerini tahmin etmek için kullanılır.
-            Sonuçlar yalnızca bilgilendirme amaçlıdır.
+            Hatalı sonuç ihtimaline karşı, sonuçların kontrol edilmesi önerilir.
           </p>
         </footer>
       </div>
