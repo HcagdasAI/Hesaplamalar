@@ -114,9 +114,9 @@ export default function MaliyetDegerleme() {
 
         <Card className="mb-4">
           <CardContent className="p-4">
-            <div className="flex items-center gap-2 mb-4">
+            <div className="flex items-center justify-center gap-2 mb-4">
               <MapPin className="w-5 h-5 text-primary" />
-              <h3 className="font-semibold text-sm bg-primary/20 px-3 py-1.5 rounded">
+              <h3 className="font-semibold text-sm bg-primary/20 px-6 py-1.5 rounded">
                 ARSA BİLGİLERİ
               </h3>
             </div>
@@ -161,11 +161,16 @@ export default function MaliyetDegerleme() {
                 className="flex items-center justify-between w-full p-4 hover-elevate rounded-t-md"
                 data-testid="button-toggle-yapilar"
               >
-                <div className="flex items-center gap-2">
+                <div className="flex items-center justify-center gap-2 flex-1">
                   <Building className="w-5 h-5 text-primary" />
-                  <h3 className="font-semibold text-sm bg-primary/20 px-3 py-1.5 rounded">
+                  <h3 className="font-semibold text-sm bg-primary/20 px-6 py-1.5 rounded">
                     YAPILAR
                   </h3>
+                  {!yapilarOpen && (
+                    <span className="ml-4 text-sm font-bold text-primary">
+                      Toplam: {formatNumber(totals.toplamBinaDeger)} TL
+                    </span>
+                  )}
                 </div>
                 <ChevronDown className={`w-5 h-5 text-muted-foreground transition-transform duration-200 ${yapilarOpen ? "" : "-rotate-90"}`} />
               </button>
@@ -174,7 +179,7 @@ export default function MaliyetDegerleme() {
               <CardContent className="p-4 pt-0">
                 <div className="flex justify-end mb-4">
                   <Button size="sm" variant="outline" onClick={addBuildingRow} data-testid="button-add-row">
-                    <Plus className="w-4 h-4 mr-1" /> Satır Ekle
+                    <Plus className="w-4 h-4 mr-1" /> Yapı Ekle
                   </Button>
                 </div>
 
@@ -182,7 +187,7 @@ export default function MaliyetDegerleme() {
               <div className="min-w-[1000px]">
                 <div className="grid grid-cols-12 gap-1 text-xs font-medium text-muted-foreground border-b-2 border-primary/30 pb-2 bg-primary/5 p-2 rounded-t">
                   <div className="col-span-1 text-center">NO</div>
-                  <div className="col-span-2">GAYRİMENKUL ADI</div>
+                  <div className="col-span-2">YAPI ADI</div>
                   <div className="col-span-1 text-center">KAT</div>
                   <div className="col-span-1 text-center">YAPI SINIFI</div>
                   <div className="col-span-1 text-right">ALAN (M²)</div>
@@ -202,7 +207,7 @@ export default function MaliyetDegerleme() {
                         value={row.gayrimenkulAdi}
                         onChange={(e) => updateBuildingRow(row.id, "gayrimenkulAdi", e.target.value)}
                         className="h-7 text-xs"
-                        placeholder="Gayrimenkul adı"
+                        placeholder="Yapı adı"
                         data-testid={`input-name-${index}`}
                       />
                     </div>
@@ -257,22 +262,28 @@ export default function MaliyetDegerleme() {
                       />
                     </div>
                     <div className="col-span-1">
-                      <Input
-                        type="text"
-                        value={formatNumber(row.insaatSeviyesi)}
-                        onChange={(e) => updateBuildingRow(row.id, "insaatSeviyesi", parseNumber(e.target.value))}
-                        className="h-7 text-xs text-center"
-                        data-testid={`input-insaat-${index}`}
-                      />
+                      <Select value={String(row.insaatSeviyesi)} onValueChange={(v) => updateBuildingRow(row.id, "insaatSeviyesi", Number(v))}>
+                        <SelectTrigger className="h-7 text-xs" data-testid={`select-insaat-${index}`}>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {Array.from({ length: 101 }, (_, i) => (
+                            <SelectItem key={i} value={String(i)}>{i}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                     </div>
                     <div className="col-span-1">
-                      <Input
-                        type="text"
-                        value={formatNumber(row.amortisman)}
-                        onChange={(e) => updateBuildingRow(row.id, "amortisman", parseNumber(e.target.value))}
-                        className="h-7 text-xs text-center"
-                        data-testid={`input-amortisman-${index}`}
-                      />
+                      <Select value={String(row.amortisman)} onValueChange={(v) => updateBuildingRow(row.id, "amortisman", Number(v))}>
+                        <SelectTrigger className="h-7 text-xs" data-testid={`select-amortisman-${index}`}>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {Array.from({ length: 21 }, (_, i) => (
+                            <SelectItem key={i * 5} value={String(i * 5)}>{i * 5}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                     </div>
                     <div className="col-span-1 text-sm text-right text-destructive font-bold">
                       {formatNumber(row.yasalDeger)}
@@ -312,22 +323,24 @@ export default function MaliyetDegerleme() {
 
         <Card className="mb-4">
           <CardContent className="p-4">
-            <div className="flex items-center gap-2 mb-4">
+            <div className="flex items-center justify-center gap-2 mb-4">
               <Calculator className="w-5 h-5 text-primary" />
-              <h3 className="font-semibold text-sm bg-primary/20 px-3 py-1.5 rounded">
+              <h3 className="font-semibold text-sm bg-primary/20 px-6 py-1.5 rounded">
                 ŞEREFİYE
               </h3>
             </div>
 
-            <div>
-              <Label className="text-xs text-muted-foreground mb-1 block">Şerefiye Değeri (TL)</Label>
-              <Input
-                type="text"
-                value={formatNumber(serefiyeDeger)}
-                onChange={(e) => setSerefiyeDeger(parseNumber(e.target.value))}
-                className="text-right max-w-xs"
-                data-testid="input-serefiye-deger"
-              />
+            <div className="flex justify-center">
+              <div className="w-full max-w-md">
+                <Label className="text-xs text-muted-foreground mb-1 block text-center">Şerefiye Değeri (TL)</Label>
+                <Input
+                  type="text"
+                  value={formatNumber(serefiyeDeger)}
+                  onChange={(e) => setSerefiyeDeger(parseNumber(e.target.value))}
+                  className="text-right"
+                  data-testid="input-serefiye-deger"
+                />
+              </div>
             </div>
           </CardContent>
         </Card>
@@ -344,7 +357,7 @@ export default function MaliyetDegerleme() {
                 <span className="text-sm font-medium">{formatNumber(arsaDeger)} TL</span>
               </div>
               <div className="flex items-center justify-between py-1.5 border-b border-border/50">
-                <span className="text-sm text-muted-foreground">Yapı Değeri (İnşaat Seviyesi ve Amortisman Düşülmüş)</span>
+                <span className="text-sm text-muted-foreground">Yapı Değeri</span>
                 <span className="text-sm font-medium">{formatNumber(totals.toplamBinaDeger)} TL</span>
               </div>
               <div className="flex items-center justify-between py-1.5 border-b border-border/50">
