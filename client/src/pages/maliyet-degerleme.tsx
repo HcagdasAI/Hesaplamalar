@@ -4,7 +4,8 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Calculator, Plus, Trash2, MapPin, Building } from "lucide-react";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { Calculator, Plus, Trash2, MapPin, Building, ChevronDown } from "lucide-react";
 
 import { CalculatorLayout } from "@/components/calculators/calculator-layout";
 import { ExportButton } from "@/components/calculators/export-button";
@@ -53,7 +54,8 @@ export default function MaliyetDegerleme() {
 
   const [buildingRows, setBuildingRows] = useState<BuildingRow[]>(DEFAULT_BUILDING_ROWS);
 
-  const [serefiyeOrani, setSerefiyeOrani] = useState(5);
+  const [serefiyeDeger, setSerefiyeDeger] = useState(25044995);
+  const [yapilarOpen, setYapilarOpen] = useState(true);
 
   const addBuildingRow = () => {
     const newId = `row-${Date.now()}`;
@@ -93,11 +95,10 @@ export default function MaliyetDegerleme() {
   const totals = useMemo(() => {
     const toplamBinaAlani = buildingCalculations.reduce((sum, r) => sum + r.yasalAlan, 0);
     const toplamBinaDeger = buildingCalculations.reduce((sum, r) => sum + r.yasalDeger, 0);
-    const serefiye = (arsaDeger + toplamBinaDeger) * (serefiyeOrani / 100);
-    const genelToplam = arsaDeger + toplamBinaDeger + serefiye;
+    const genelToplam = arsaDeger + toplamBinaDeger + serefiyeDeger;
     
-    return { toplamBinaAlani, toplamBinaDeger, serefiye, genelToplam };
-  }, [buildingCalculations, arsaDeger, serefiyeOrani]);
+    return { toplamBinaAlani, toplamBinaDeger, genelToplam };
+  }, [buildingCalculations, arsaDeger, serefiyeDeger]);
 
   return (
     <CalculatorLayout>
@@ -153,21 +154,31 @@ export default function MaliyetDegerleme() {
           </CardContent>
         </Card>
 
-        <Card className="mb-4">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-2">
-                <Building className="w-5 h-5 text-primary" />
-                <h3 className="font-semibold text-sm bg-primary/20 px-3 py-1.5 rounded">
-                  YAPILAR
-                </h3>
-              </div>
-              <Button size="sm" variant="outline" onClick={addBuildingRow} data-testid="button-add-row">
-                <Plus className="w-4 h-4 mr-1" /> Satır Ekle
-              </Button>
-            </div>
+        <Collapsible open={yapilarOpen} onOpenChange={setYapilarOpen}>
+          <Card className="mb-4">
+            <CollapsibleTrigger asChild>
+              <button
+                className="flex items-center justify-between w-full p-4 hover-elevate rounded-t-md"
+                data-testid="button-toggle-yapilar"
+              >
+                <div className="flex items-center gap-2">
+                  <Building className="w-5 h-5 text-primary" />
+                  <h3 className="font-semibold text-sm bg-primary/20 px-3 py-1.5 rounded">
+                    YAPILAR
+                  </h3>
+                </div>
+                <ChevronDown className={`w-5 h-5 text-muted-foreground transition-transform duration-200 ${yapilarOpen ? "" : "-rotate-90"}`} />
+              </button>
+            </CollapsibleTrigger>
+            <CollapsibleContent>
+              <CardContent className="p-4 pt-0">
+                <div className="flex justify-end mb-4">
+                  <Button size="sm" variant="outline" onClick={addBuildingRow} data-testid="button-add-row">
+                    <Plus className="w-4 h-4 mr-1" /> Satır Ekle
+                  </Button>
+                </div>
 
-            <div className="overflow-x-auto">
+                <div className="overflow-x-auto">
               <div className="min-w-[1000px]">
                 <div className="grid grid-cols-12 gap-1 text-xs font-medium text-muted-foreground border-b-2 border-primary/30 pb-2 bg-primary/5 p-2 rounded-t">
                   <div className="col-span-1 text-center">NO</div>
@@ -292,10 +303,12 @@ export default function MaliyetDegerleme() {
                   </div>
                   <div className="col-span-1"></div>
                 </div>
+                </div>
               </div>
-            </div>
-          </CardContent>
+            </CardContent>
+          </CollapsibleContent>
         </Card>
+      </Collapsible>
 
         <Card className="mb-4">
           <CardContent className="p-4">
@@ -306,25 +319,15 @@ export default function MaliyetDegerleme() {
               </h3>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div>
-                <Label className="text-xs text-muted-foreground mb-1 block">Şerefiye Oranı (%)</Label>
-                <Input
-                  type="text"
-                  value={formatNumber(serefiyeOrani)}
-                  onChange={(e) => setSerefiyeOrani(parseNumber(e.target.value))}
-                  className="text-center"
-                  data-testid="input-serefiye-oran"
-                />
-              </div>
-              <div className="md:col-span-2">
-                <Label className="text-xs text-muted-foreground mb-1 block">Şerefiye Değeri (TL)</Label>
-                <div className="h-9 flex items-center justify-end px-3 bg-muted/50 rounded-md border">
-                  <span className="text-base font-bold text-destructive" data-testid="text-serefiye-deger">
-                    {formatNumber(totals.serefiye)}
-                  </span>
-                </div>
-              </div>
+            <div>
+              <Label className="text-xs text-muted-foreground mb-1 block">Şerefiye Değeri (TL)</Label>
+              <Input
+                type="text"
+                value={formatNumber(serefiyeDeger)}
+                onChange={(e) => setSerefiyeDeger(parseNumber(e.target.value))}
+                className="text-right max-w-xs"
+                data-testid="input-serefiye-deger"
+              />
             </div>
           </CardContent>
         </Card>
@@ -345,8 +348,8 @@ export default function MaliyetDegerleme() {
                 <span className="text-sm font-medium">{formatNumber(totals.toplamBinaDeger)} TL</span>
               </div>
               <div className="flex items-center justify-between py-1.5 border-b border-border/50">
-                <span className="text-sm text-muted-foreground">Şerefiye ({serefiyeOrani}%)</span>
-                <span className="text-sm font-medium">{formatNumber(totals.serefiye)} TL</span>
+                <span className="text-sm text-muted-foreground">Şerefiye</span>
+                <span className="text-sm font-medium">{formatNumber(serefiyeDeger)} TL</span>
               </div>
               <div className="flex items-center justify-between py-2 bg-primary/10 rounded px-2 mt-2">
                 <span className="font-bold">GAYRİMENKUL TOPLAM DEĞERİ</span>
