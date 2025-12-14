@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { MapPin, Plus, Trash2, ChevronDown, Building, Home, Store, Wrench, Layers } from "lucide-react";
+import { MapPin, Plus, Trash2, ChevronDown, Building, Home, Store, Wrench, Layers, RotateCcw } from "lucide-react";
 
 import { CalculatorLayout } from "@/components/calculators/calculator-layout";
 import { ExportButton } from "@/components/calculators/export-button";
@@ -70,6 +70,24 @@ export default function ArsaDegerleme() {
   const [katKarsigiOrani, setKatKarsigiOrani] = useState(53);
 
   const [floorRows, setFloorRows] = useState<FloorRow[]>(DEFAULT_FLOOR_ROWS);
+
+  const clearForm = () => {
+    setInputMode("manual");
+    setCalculationMethod("entrepreneur");
+    setBrutArsaAlani(10000);
+    setTerkMiktari(0);
+    setKonutAlani(19500);
+    setDukkanAlani(0);
+    setOrtakAlan(3900);
+    setCevreDuzenlemesi(0);
+    setKonutM2SatisFiyati(100000);
+    setDukkanM2SatisFiyati(0);
+    setInsaatM2Maliyeti(25000);
+    setCevreDuzenlemeM2Maliyeti(0);
+    setYatirimGeriDonusOrani(40);
+    setKatKarsigiOrani(53);
+    setFloorRows(DEFAULT_FLOOR_ROWS);
+  };
 
   const addFloorRow = () => {
     const newId = `row-${Date.now()}`;
@@ -239,6 +257,11 @@ export default function ArsaDegerleme() {
             <h1 className="text-xl font-bold" data-testid="text-title">
               ARSA DEĞERLEME
             </h1>
+          </div>
+          <div className="mt-3">
+            <Button size="sm" variant="outline" onClick={clearForm} data-testid="button-clear">
+              <RotateCcw className="w-4 h-4 mr-1" /> Temizle
+            </Button>
           </div>
         </header>
 

@@ -4,7 +4,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { useQuery } from "@tanstack/react-query";
-import { Building2, Euro, TrendingUp, Percent, Calendar, Users } from "lucide-react";
+import { Building2, Euro, TrendingUp, Percent, Calendar, Users, RotateCcw } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import type { ExchangeRateData } from "@shared/schema";
 
 import { CalculatorLayout } from "@/components/calculators/calculator-layout";
@@ -33,6 +34,16 @@ export default function OtelDegerleme() {
   const [discountRate, setDiscountRate] = useState<number>(0.07);
   const [manualExchangeRate, setManualExchangeRate] = useState<number | null>(null);
   const [isExporting, setIsExporting] = useState(false);
+
+  const clearForm = () => {
+    setRoomCount(100);
+    setRoomPrice(150);
+    setOperationalDays(300);
+    setOccupancyRate(70);
+    setProfitMargin(0.40);
+    setDiscountRate(0.07);
+    setManualExchangeRate(null);
+  };
 
   const { data: exchangeData, isLoading: isLoadingExchange, error: exchangeError, refetch } = useQuery<ExchangeRateData>({
     queryKey: ["/api/exchange-rate"],
@@ -82,10 +93,15 @@ export default function OtelDegerleme() {
 
         <Card className="mb-8">
           <CardHeader className="pb-2">
-            <h2 className="text-xl font-semibold flex items-center gap-2">
-              <TrendingUp className="w-5 h-5 text-primary" />
-              Otel Bilgileri
-            </h2>
+            <div className="flex items-center justify-between">
+              <h2 className="text-xl font-semibold flex items-center gap-2">
+                <TrendingUp className="w-5 h-5 text-primary" />
+                Otel Bilgileri
+              </h2>
+              <Button size="sm" variant="outline" onClick={clearForm} data-testid="button-clear">
+                <RotateCcw className="w-4 h-4 mr-1" /> Temizle
+              </Button>
+            </div>
           </CardHeader>
           <CardContent className="p-6 space-y-8">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

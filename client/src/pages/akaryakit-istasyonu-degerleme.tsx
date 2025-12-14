@@ -4,7 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { Fuel, Plus, Trash2, TrendingUp, Store, Building, Calculator, ChevronDown, FileText } from "lucide-react";
+import { Fuel, Plus, Trash2, TrendingUp, Store, Building, Calculator, ChevronDown, FileText, RotateCcw } from "lucide-react";
 
 import { CalculatorLayout } from "@/components/calculators/calculator-layout";
 import { ExportButton } from "@/components/calculators/export-button";
@@ -97,6 +97,17 @@ export default function AkaryakitIstasyonuDegerleme() {
   const [calculateWithoutOtv, setCalculateWithoutOtv] = useState(false);
 
   const totalPeriodDays = period1Days + period2Days + period3Days;
+
+  const clearAll = () => {
+    setPeriod1Days(365);
+    setPeriod2Days(365);
+    setPeriod3Days(253);
+    setFuels(DEFAULT_FUELS);
+    setAdditionalIncome(DEFAULT_ADDITIONAL_INCOME);
+    setRentalUnits(DEFAULT_RENTAL_UNITS);
+    setCapRate(9);
+    setCalculateWithoutOtv(false);
+  };
 
   const addFuel = () => {
     const newId = `fuel-${Date.now()}`;
@@ -193,6 +204,11 @@ export default function AkaryakitIstasyonuDegerleme() {
             </h1>
           </div>
           <p className="text-xs text-muted-foreground">Otomasyon Kayıtları Dikkate Alınarak Hazırlanmıştır</p>
+          <div className="mt-3">
+            <Button size="sm" variant="outline" onClick={clearAll} data-testid="button-clear">
+              <RotateCcw className="w-4 h-4 mr-1" /> Temizle
+            </Button>
+          </div>
         </header>
 
         {/* Fuel Types and ÖTV Table - Side by Side */}
