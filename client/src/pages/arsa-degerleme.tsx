@@ -72,21 +72,19 @@ export default function ArsaDegerleme() {
   const [floorRows, setFloorRows] = useState<FloorRow[]>(DEFAULT_FLOOR_ROWS);
 
   const clearForm = () => {
-    setInputMode("manual");
-    setCalculationMethod("entrepreneur");
-    setBrutArsaAlani(10000);
+    setBrutArsaAlani(0);
     setTerkMiktari(0);
-    setKonutAlani(19500);
+    setKonutAlani(0);
     setDukkanAlani(0);
-    setOrtakAlan(3900);
+    setOrtakAlan(0);
     setCevreDuzenlemesi(0);
-    setKonutM2SatisFiyati(100000);
+    setKonutM2SatisFiyati(0);
     setDukkanM2SatisFiyati(0);
-    setInsaatM2Maliyeti(25000);
+    setInsaatM2Maliyeti(0);
     setCevreDuzenlemeM2Maliyeti(0);
-    setYatirimGeriDonusOrani(40);
-    setKatKarsigiOrani(53);
-    setFloorRows(DEFAULT_FLOOR_ROWS);
+    setYatirimGeriDonusOrani(0);
+    setKatKarsigiOrani(0);
+    setFloorRows([{ id: "row-1", floor: "NORMAL", property: "KONUT/BÜRO", floorArea: 0, commonArea: 0, pricePerM2: 0 }]);
   };
 
   const addFloorRow = () => {

@@ -36,12 +36,12 @@ export default function OtelDegerleme() {
   const [isExporting, setIsExporting] = useState(false);
 
   const clearForm = () => {
-    setRoomCount(100);
-    setRoomPrice(150);
-    setOperationalDays(300);
-    setOccupancyRate(70);
-    setProfitMargin(0.40);
-    setDiscountRate(0.07);
+    setRoomCount(0);
+    setRoomPrice(0);
+    setOperationalDays(0);
+    setOccupancyRate(0);
+    setProfitMargin(0);
+    setDiscountRate(0);
     setManualExchangeRate(null);
   };
 

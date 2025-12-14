@@ -103,16 +103,18 @@ export default function MaliyetDegerleme() {
   };
 
   const clearTable = () => {
-    const defaultSinif: YapiSinifiType = "2/A";
+    setArsaAlani(0);
+    setArsaBirimDeger(0);
+    setSerefiyeDeger(0);
     setBuildingRows([{
       id: `row-${Date.now()}`,
       gayrimenkulAdi: "",
-      kat: "Z",
-      yapiSinifi: defaultSinif,
+      kat: "",
+      yapiSinifi: "-",
       yasalAlan: 0,
-      birimDeger: useBakanlikDeger ? BAKANLIK_BIRIM_DEGER[defaultSinif] : 0,
-      insaatSeviyesi: 100,
-      amortisman: 5,
+      birimDeger: 0,
+      insaatSeviyesi: 0,
+      amortisman: 0,
     }]);
   };
 

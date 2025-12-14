@@ -99,13 +99,13 @@ export default function AkaryakitIstasyonuDegerleme() {
   const totalPeriodDays = period1Days + period2Days + period3Days;
 
   const clearAll = () => {
-    setPeriod1Days(365);
-    setPeriod2Days(365);
-    setPeriod3Days(253);
-    setFuels(DEFAULT_FUELS);
-    setAdditionalIncome(DEFAULT_ADDITIONAL_INCOME);
-    setRentalUnits(DEFAULT_RENTAL_UNITS);
-    setCapRate(9);
+    setPeriod1Days(0);
+    setPeriod2Days(0);
+    setPeriod3Days(0);
+    setFuels([{ id: "fuel-1", name: "", priceWithVat: 0, profitMargin: 0, period1: 0, period2: 0, period3: 0 }]);
+    setAdditionalIncome([{ id: "add-1", name: "", dailyRevenue: 0, profitMargin: 0 }]);
+    setRentalUnits([{ id: "unit-1", name: "", m2: 0, unitRent: 0, occupancyRate: 0 }]);
+    setCapRate(0);
     setCalculateWithoutOtv(false);
   };
 
