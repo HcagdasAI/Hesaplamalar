@@ -5,12 +5,35 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Calculator, Plus, Trash2, MapPin, Building, ChevronDown } from "lucide-react";
 
 import { CalculatorLayout } from "@/components/calculators/calculator-layout";
 import { ExportButton } from "@/components/calculators/export-button";
 
-type YapiSinifiType = "-" | "1/A" | "1/B" | "1/C" | "2/A" | "2/B" | "2/C" | "3/A" | "3/B" | "3/C" | "4/A" | "4/B" | "4/C";
+type YapiSinifiType = "-" | "1/A" | "1/B" | "1/C" | "1/D" | "2/A" | "2/B" | "2/C" | "3/A" | "3/B" | "3/C" | "4/A" | "4/B" | "4/C" | "5/A" | "5/B" | "5/C" | "5/D" | "5/E";
+
+const BAKANLIK_BIRIM_DEGER: Record<string, number> = {
+  "-": 0,
+  "1/A": 2100,
+  "1/B": 3050,
+  "1/C": 3300,
+  "1/D": 3900,
+  "2/A": 6600,
+  "2/B": 10200,
+  "2/C": 12400,
+  "3/A": 17100,
+  "3/B": 18200,
+  "3/C": 19150,
+  "4/A": 21500,
+  "4/B": 27500,
+  "4/C": 32600,
+  "5/A": 34400,
+  "5/B": 35600,
+  "5/C": 39500,
+  "5/D": 43400,
+  "5/E": 86250,
+};
 
 interface BuildingRow {
   id: string;
@@ -53,19 +76,21 @@ export default function MaliyetDegerleme() {
   const [arsaBirimDeger, setArsaBirimDeger] = useState(7500);
 
   const [buildingRows, setBuildingRows] = useState<BuildingRow[]>(DEFAULT_BUILDING_ROWS);
+  const [useBakanlikDeger, setUseBakanlikDeger] = useState(true);
 
   const [serefiyeDeger, setSerefiyeDeger] = useState(25044995);
   const [yapilarOpen, setYapilarOpen] = useState(true);
 
   const addBuildingRow = () => {
     const newId = `row-${Date.now()}`;
+    const defaultSinif: YapiSinifiType = "2/A";
     setBuildingRows([...buildingRows, {
       id: newId,
       gayrimenkulAdi: "",
       kat: "Z",
-      yapiSinifi: "2/A",
+      yapiSinifi: defaultSinif,
       yasalAlan: 0,
-      birimDeger: 0,
+      birimDeger: useBakanlikDeger ? BAKANLIK_BIRIM_DEGER[defaultSinif] : 0,
       insaatSeviyesi: 100,
       amortisman: 5,
     }]);
@@ -78,7 +103,21 @@ export default function MaliyetDegerleme() {
   };
 
   const updateBuildingRow = (id: string, field: keyof BuildingRow, value: string | number) => {
-    setBuildingRows(buildingRows.map(r => r.id === id ? { ...r, [field]: value } : r));
+    setBuildingRows(buildingRows.map(r => {
+      if (r.id !== id) return r;
+      
+      if (field === "yapiSinifi" && useBakanlikDeger) {
+        return { 
+          ...r, 
+          yapiSinifi: value as YapiSinifiType,
+          birimDeger: BAKANLIK_BIRIM_DEGER[value as string] || 0
+        };
+      }
+      if (field === "yapiSinifi") {
+        return { ...r, yapiSinifi: value as YapiSinifiType };
+      }
+      return { ...r, [field]: value } as BuildingRow;
+    }));
   };
 
   const arsaDeger = useMemo(() => {
@@ -87,10 +126,11 @@ export default function MaliyetDegerleme() {
 
   const buildingCalculations = useMemo(() => {
     return buildingRows.map(row => {
-      const yasalDeger = row.yasalAlan * row.birimDeger * (row.insaatSeviyesi / 100) * (1 - row.amortisman / 100);
-      return { ...row, yasalDeger };
+      const effectiveBirimDeger = useBakanlikDeger ? (BAKANLIK_BIRIM_DEGER[row.yapiSinifi] || 0) : row.birimDeger;
+      const yasalDeger = row.yasalAlan * effectiveBirimDeger * (row.insaatSeviyesi / 100) * (1 - row.amortisman / 100);
+      return { ...row, effectiveBirimDeger, yasalDeger };
     });
-  }, [buildingRows]);
+  }, [buildingRows, useBakanlikDeger]);
 
   const totals = useMemo(() => {
     const toplamBinaAlani = buildingCalculations.reduce((sum, r) => sum + r.yasalAlan, 0);
@@ -177,149 +217,166 @@ export default function MaliyetDegerleme() {
             </CollapsibleTrigger>
             <CollapsibleContent>
               <CardContent className="p-4 pt-0">
-                <div className="flex justify-end mb-4">
+                <div className="flex justify-between items-center mb-4">
+                  <div className="flex items-center gap-2" data-export-hidden>
+                    <Checkbox
+                      id="bakanlik-deger"
+                      checked={useBakanlikDeger}
+                      onCheckedChange={(checked) => setUseBakanlikDeger(checked === true)}
+                      data-testid="checkbox-bakanlik"
+                    />
+                    <Label htmlFor="bakanlik-deger" className="text-sm cursor-pointer">
+                      Bakanlık Yapı Değerleri
+                    </Label>
+                  </div>
                   <Button size="sm" variant="outline" onClick={addBuildingRow} data-testid="button-add-row">
                     <Plus className="w-4 h-4 mr-1" /> Yapı Ekle
                   </Button>
                 </div>
 
                 <div className="overflow-x-auto">
-              <div className="min-w-[1000px]">
-                <div className="grid grid-cols-12 gap-1 text-xs font-medium text-muted-foreground border-b-2 border-primary/30 pb-2 bg-primary/5 p-2 rounded-t">
-                  <div className="col-span-1 text-center">NO</div>
-                  <div className="col-span-2">YAPI ADI</div>
-                  <div className="col-span-1 text-center">KAT</div>
-                  <div className="col-span-1 text-center">YAPI SINIFI</div>
-                  <div className="col-span-1 text-right">ALAN (M²)</div>
-                  <div className="col-span-2 text-right">BİRİM DEĞER (TL/M²)</div>
-                  <div className="col-span-1 text-center">İNŞAAT SEVİYESİ (%)</div>
-                  <div className="col-span-1 text-center">AMORTİSMAN (%)</div>
-                  <div className="col-span-1 text-right">DEĞER (TL)</div>
-                  <div className="col-span-1"></div>
-                </div>
+                  <div className="min-w-[1100px]">
+                    <div className="grid grid-cols-11 gap-2 text-xs font-medium text-muted-foreground border-b-2 border-primary/30 pb-2 bg-primary/5 p-2 rounded-t">
+                      <div className="col-span-2">YAPI ADI</div>
+                      <div className="col-span-1 text-center">KAT</div>
+                      <div className="col-span-1 text-center">YAPI SINIFI</div>
+                      <div className="col-span-2 text-right">ALAN (M²)</div>
+                      <div className="col-span-1 text-right">BİRİM DEĞER (TL/M²)</div>
+                      <div className="col-span-1 text-center">İNŞAAT SEVİYESİ (%)</div>
+                      <div className="col-span-1 text-center">AMORTİSMAN (%)</div>
+                      <div className="col-span-2 text-right">DEĞER (TL)</div>
+                    </div>
 
-                {buildingCalculations.map((row, index) => (
-                  <div key={row.id} className="grid grid-cols-12 gap-1 items-center py-1.5 border-b border-border/30">
-                    <div className="col-span-1 text-sm text-center">{index + 1}</div>
-                    <div className="col-span-2">
-                      <Input
-                        type="text"
-                        value={row.gayrimenkulAdi}
-                        onChange={(e) => updateBuildingRow(row.id, "gayrimenkulAdi", e.target.value)}
-                        className="h-7 text-xs"
-                        placeholder="Yapı adı"
-                        data-testid={`input-name-${index}`}
-                      />
-                    </div>
-                    <div className="col-span-1">
-                      <Input
-                        type="text"
-                        value={row.kat}
-                        onChange={(e) => updateBuildingRow(row.id, "kat", e.target.value)}
-                        className="h-7 text-xs text-center"
-                        placeholder="Kat"
-                        data-testid={`input-kat-${index}`}
-                      />
-                    </div>
-                    <div className="col-span-1">
-                      <Select value={row.yapiSinifi} onValueChange={(v) => updateBuildingRow(row.id, "yapiSinifi", v)}>
-                        <SelectTrigger className="h-7 text-xs" data-testid={`select-sinif-${index}`}>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="-">-</SelectItem>
-                          <SelectItem value="1/A">1/A</SelectItem>
-                          <SelectItem value="1/B">1/B</SelectItem>
-                          <SelectItem value="1/C">1/C</SelectItem>
-                          <SelectItem value="2/A">2/A</SelectItem>
-                          <SelectItem value="2/B">2/B</SelectItem>
-                          <SelectItem value="2/C">2/C</SelectItem>
-                          <SelectItem value="3/A">3/A</SelectItem>
-                          <SelectItem value="3/B">3/B</SelectItem>
-                          <SelectItem value="3/C">3/C</SelectItem>
-                          <SelectItem value="4/A">4/A</SelectItem>
-                          <SelectItem value="4/B">4/B</SelectItem>
-                          <SelectItem value="4/C">4/C</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div className="col-span-1">
-                      <Input
-                        type="text"
-                        value={formatNumber(row.yasalAlan)}
-                        onChange={(e) => updateBuildingRow(row.id, "yasalAlan", parseNumber(e.target.value))}
-                        className="h-7 text-xs text-right"
-                        data-testid={`input-alan-${index}`}
-                      />
-                    </div>
-                    <div className="col-span-2">
-                      <Input
-                        type="text"
-                        value={formatNumber(row.birimDeger)}
-                        onChange={(e) => updateBuildingRow(row.id, "birimDeger", parseNumber(e.target.value))}
-                        className="h-7 text-xs text-right"
-                        data-testid={`input-birim-${index}`}
-                      />
-                    </div>
-                    <div className="col-span-1">
-                      <Select value={String(row.insaatSeviyesi)} onValueChange={(v) => updateBuildingRow(row.id, "insaatSeviyesi", Number(v))}>
-                        <SelectTrigger className="h-7 text-xs" data-testid={`select-insaat-${index}`}>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {Array.from({ length: 101 }, (_, i) => (
-                            <SelectItem key={i} value={String(i)}>{i}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div className="col-span-1">
-                      <Select value={String(row.amortisman)} onValueChange={(v) => updateBuildingRow(row.id, "amortisman", Number(v))}>
-                        <SelectTrigger className="h-7 text-xs" data-testid={`select-amortisman-${index}`}>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {Array.from({ length: 21 }, (_, i) => (
-                            <SelectItem key={i * 5} value={String(i * 5)}>{i * 5}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div className="col-span-1 text-sm text-right text-destructive font-bold">
-                      {formatNumber(row.yasalDeger)}
-                    </div>
-                    <div className="col-span-1 flex justify-end">
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        className="h-7 w-7"
-                        onClick={() => removeBuildingRow(row.id)}
-                        disabled={buildingRows.length <= 1}
-                        data-testid={`button-remove-${index}`}
-                      >
-                        <Trash2 className="w-3 h-3 text-destructive" />
-                      </Button>
+                    {buildingCalculations.map((row, index) => (
+                      <div key={row.id} className="grid grid-cols-11 gap-2 items-center py-1.5 border-b border-border/30">
+                        <div className="col-span-2">
+                          <Input
+                            type="text"
+                            value={row.gayrimenkulAdi}
+                            onChange={(e) => updateBuildingRow(row.id, "gayrimenkulAdi", e.target.value)}
+                            className="h-7 text-xs"
+                            placeholder="Yapı adı"
+                            data-testid={`input-name-${index}`}
+                          />
+                        </div>
+                        <div className="col-span-1">
+                          <Input
+                            type="text"
+                            value={row.kat}
+                            onChange={(e) => updateBuildingRow(row.id, "kat", e.target.value)}
+                            className="h-7 text-xs text-center"
+                            placeholder="Kat"
+                            data-testid={`input-kat-${index}`}
+                          />
+                        </div>
+                        <div className="col-span-1">
+                          <Select value={row.yapiSinifi} onValueChange={(v) => updateBuildingRow(row.id, "yapiSinifi", v)}>
+                            <SelectTrigger className="h-7 text-xs" data-testid={`select-sinif-${index}`}>
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="-">-</SelectItem>
+                              <SelectItem value="1/A">1/A</SelectItem>
+                              <SelectItem value="1/B">1/B</SelectItem>
+                              <SelectItem value="1/C">1/C</SelectItem>
+                              <SelectItem value="1/D">1/D</SelectItem>
+                              <SelectItem value="2/A">2/A</SelectItem>
+                              <SelectItem value="2/B">2/B</SelectItem>
+                              <SelectItem value="2/C">2/C</SelectItem>
+                              <SelectItem value="3/A">3/A</SelectItem>
+                              <SelectItem value="3/B">3/B</SelectItem>
+                              <SelectItem value="3/C">3/C</SelectItem>
+                              <SelectItem value="4/A">4/A</SelectItem>
+                              <SelectItem value="4/B">4/B</SelectItem>
+                              <SelectItem value="4/C">4/C</SelectItem>
+                              <SelectItem value="5/A">5/A</SelectItem>
+                              <SelectItem value="5/B">5/B</SelectItem>
+                              <SelectItem value="5/C">5/C</SelectItem>
+                              <SelectItem value="5/D">5/D</SelectItem>
+                              <SelectItem value="5/E">5/E</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div className="col-span-2">
+                          <Input
+                            type="text"
+                            value={formatNumber(row.yasalAlan)}
+                            onChange={(e) => updateBuildingRow(row.id, "yasalAlan", parseNumber(e.target.value))}
+                            className="h-7 text-xs text-right"
+                            data-testid={`input-alan-${index}`}
+                          />
+                        </div>
+                        <div className="col-span-1">
+                          {useBakanlikDeger ? (
+                            <div className="h-7 flex items-center justify-end px-2 bg-muted/50 rounded-md border text-xs">
+                              {formatNumber(row.effectiveBirimDeger)}
+                            </div>
+                          ) : (
+                            <Input
+                              type="text"
+                              value={formatNumber(row.birimDeger)}
+                              onChange={(e) => updateBuildingRow(row.id, "birimDeger", parseNumber(e.target.value))}
+                              className="h-7 text-xs text-right"
+                              data-testid={`input-birim-${index}`}
+                            />
+                          )}
+                        </div>
+                        <div className="col-span-1">
+                          <Select value={String(row.insaatSeviyesi)} onValueChange={(v) => updateBuildingRow(row.id, "insaatSeviyesi", Number(v))}>
+                            <SelectTrigger className="h-7 text-xs" data-testid={`select-insaat-${index}`}>
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {Array.from({ length: 101 }, (_, i) => (
+                                <SelectItem key={i} value={String(i)}>{i}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div className="col-span-1">
+                          <Select value={String(row.amortisman)} onValueChange={(v) => updateBuildingRow(row.id, "amortisman", Number(v))}>
+                            <SelectTrigger className="h-7 text-xs" data-testid={`select-amortisman-${index}`}>
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {Array.from({ length: 21 }, (_, i) => (
+                                <SelectItem key={i * 5} value={String(i * 5)}>{i * 5}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div className="col-span-2 flex items-center justify-end gap-1">
+                          <span className="text-sm text-right text-destructive font-bold flex-1">
+                            {formatNumber(row.yasalDeger)}
+                          </span>
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            className="h-7 w-7 shrink-0"
+                            onClick={() => removeBuildingRow(row.id)}
+                            disabled={buildingRows.length <= 1}
+                            data-testid={`button-remove-${index}`}
+                          >
+                            <Trash2 className="w-3 h-3 text-destructive" />
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+
+                    <div className="grid grid-cols-11 gap-2 items-center py-2 border-t-2 border-primary/30 bg-primary/10 rounded-b mt-1">
+                      <div className="col-span-4 font-bold text-sm">YAPI TOPLAMI</div>
+                      <div className="col-span-2 text-sm text-right font-bold">{formatNumber(totals.toplamBinaAlani)}</div>
+                      <div className="col-span-3"></div>
+                      <div className="col-span-2 text-sm text-right font-bold text-primary">
+                        {formatNumber(totals.toplamBinaDeger)}
+                      </div>
                     </div>
                   </div>
-                ))}
-
-                <div className="grid grid-cols-12 gap-1 items-center py-2 border-t-2 border-primary/30 bg-primary/10 rounded-b mt-1">
-                  <div className="col-span-1"></div>
-                  <div className="col-span-3 font-bold text-sm">YAPI TOPLAMI</div>
-                  <div className="col-span-1"></div>
-                  <div className="col-span-1 text-sm text-right font-bold">{formatNumber(totals.toplamBinaAlani)}</div>
-                  <div className="col-span-4"></div>
-                  <div className="col-span-1 text-sm text-right font-bold text-primary">
-                    {formatNumber(totals.toplamBinaDeger)}
-                  </div>
-                  <div className="col-span-1"></div>
                 </div>
-                </div>
-              </div>
-            </CardContent>
-          </CollapsibleContent>
-        </Card>
-      </Collapsible>
+              </CardContent>
+            </CollapsibleContent>
+          </Card>
+        </Collapsible>
 
         <Card className="mb-4">
           <CardContent className="p-4">
