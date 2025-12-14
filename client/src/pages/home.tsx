@@ -30,6 +30,15 @@ const calculators = [
     color: "text-chart-3",
     bgColor: "bg-chart-3/10",
   },
+  {
+    id: "maliyet-degerleme",
+    title: "Maliyet Yöntemi ile Değerleme",
+    description: "Gayrimenkul değerlemesi için maliyet yaklaşımı. Arsa, yapı maliyeti ve amortisman hesabı.",
+    icon: Calculator,
+    href: "/maliyet-degerleme",
+    color: "text-chart-4",
+    bgColor: "bg-chart-4/10",
+  },
 ];
 
 export default function Home() {
