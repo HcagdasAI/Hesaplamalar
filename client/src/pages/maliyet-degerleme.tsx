@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Calculator, Plus, Trash2, MapPin, Building, ChevronDown } from "lucide-react";
+import { Calculator, Plus, Trash2, MapPin, Building, ChevronDown, RotateCcw } from "lucide-react";
 
 import { CalculatorLayout } from "@/components/calculators/calculator-layout";
 import { ExportButton } from "@/components/calculators/export-button";
@@ -100,6 +100,20 @@ export default function MaliyetDegerleme() {
     if (buildingRows.length > 1) {
       setBuildingRows(buildingRows.filter(r => r.id !== id));
     }
+  };
+
+  const clearTable = () => {
+    const defaultSinif: YapiSinifiType = "2/A";
+    setBuildingRows([{
+      id: `row-${Date.now()}`,
+      gayrimenkulAdi: "",
+      kat: "Z",
+      yapiSinifi: defaultSinif,
+      yasalAlan: 0,
+      birimDeger: useBakanlikDeger ? BAKANLIK_BIRIM_DEGER[defaultSinif] : 0,
+      insaatSeviyesi: 100,
+      amortisman: 5,
+    }]);
   };
 
   const updateBuildingRow = (id: string, field: keyof BuildingRow, value: string | number) => {
@@ -231,9 +245,14 @@ export default function MaliyetDegerleme() {
                       Bakanlık Yapı Değerleri
                     </Label>
                   </div>
-                  <Button size="sm" variant="outline" onClick={addBuildingRow} data-testid="button-add-row">
-                    <Plus className="w-4 h-4 mr-1" /> Yapı Ekle
-                  </Button>
+                  <div className="flex items-center gap-2">
+                    <Button size="sm" variant="outline" onClick={clearTable} data-testid="button-clear-table">
+                      <RotateCcw className="w-4 h-4 mr-1" /> Temizle
+                    </Button>
+                    <Button size="sm" variant="outline" onClick={addBuildingRow} data-testid="button-add-row">
+                      <Plus className="w-4 h-4 mr-1" /> Yapı Ekle
+                    </Button>
+                  </div>
                 </div>
 
                 <div>
