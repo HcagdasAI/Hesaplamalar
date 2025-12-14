@@ -176,12 +176,45 @@ export default function AkaryakitIstasyonuDegerleme() {
   const totalAnnualNetIncome = totalFuelProfit + totalAdditionalProfit + totalRentalIncome;
   const capitalValue = capRate > 0 ? totalAnnualNetIncome / (capRate / 100) : 0;
 
-  const updateAdditionalIncome = (id: string, field: keyof AdditionalIncome, value: number) => {
+  const updateAdditionalIncome = (id: string, field: keyof AdditionalIncome, value: string | number) => {
     setAdditionalIncome(prev => prev.map(i => i.id === id ? { ...i, [field]: value } : i));
   };
 
-  const updateRentalUnit = (id: string, field: keyof RentalUnit, value: number) => {
+  const addAdditionalIncome = () => {
+    const newId = `add-${Date.now()}`;
+    setAdditionalIncome([...additionalIncome, {
+      id: newId,
+      name: "Yeni Gelir",
+      dailyRevenue: 0,
+      profitMargin: 0,
+    }]);
+  };
+
+  const removeAdditionalIncome = (id: string) => {
+    if (additionalIncome.length > 1) {
+      setAdditionalIncome(additionalIncome.filter(i => i.id !== id));
+    }
+  };
+
+  const updateRentalUnit = (id: string, field: keyof RentalUnit, value: string | number) => {
     setRentalUnits(prev => prev.map(u => u.id === id ? { ...u, [field]: value } : u));
+  };
+
+  const addRentalUnit = () => {
+    const newId = `unit-${Date.now()}`;
+    setRentalUnits([...rentalUnits, {
+      id: newId,
+      name: "Yeni Ünite",
+      m2: 0,
+      unitRent: 0,
+      occupancyRate: 80,
+    }]);
+  };
+
+  const removeRentalUnit = (id: string) => {
+    if (rentalUnits.length > 1) {
+      setRentalUnits(rentalUnits.filter(u => u.id !== id));
+    }
   };
 
   const formatNumber = (num: number) => new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 0 }).format(num);
@@ -501,12 +534,20 @@ export default function AkaryakitIstasyonuDegerleme() {
                       <th className={headerCellClass}>Kar Oranı (%)</th>
                       <th className={headerCellClass}>Yıllık Ciro (TL)</th>
                       <th className={headerCellClass}>Yıllık Kar (TL)</th>
+                      <th className={headerCellClass + " w-12"}></th>
                     </tr>
                   </thead>
                   <tbody>
-                    {additionalCalculations.map((item) => (
+                    {additionalCalculations.map((item, index) => (
                       <tr key={item.id} className="hover:bg-muted/30 transition-colors">
-                        <td className={cellClass + " font-medium"}>{item.name}</td>
+                        <td className={inputCellClass}>
+                          <Input
+                            value={item.name}
+                            onChange={(e) => updateAdditionalIncome(item.id, "name", e.target.value)}
+                            className={`border-0 h-9 text-sm font-medium rounded-none focus-visible:ring-1 focus-visible:ring-inset ${inputStyle}`}
+                            data-testid={`input-additional-name-${index}`}
+                          />
+                        </td>
                         <td className={inputCellClass}>
                           <Input
                             type="number"
@@ -514,7 +555,7 @@ export default function AkaryakitIstasyonuDegerleme() {
                             value={item.dailyRevenue}
                             onChange={(e) => updateAdditionalIncome(item.id, "dailyRevenue", Math.max(0, Number(e.target.value)))}
                             className={`border-0 h-9 text-sm text-right rounded-none focus-visible:ring-1 focus-visible:ring-inset ${inputStyle}`}
-                            data-testid={`input-${item.id}-daily`}
+                            data-testid={`input-additional-daily-${index}`}
                           />
                         </td>
                         <td className={inputCellClass}>
@@ -525,15 +566,29 @@ export default function AkaryakitIstasyonuDegerleme() {
                             value={item.profitMargin}
                             onChange={(e) => updateAdditionalIncome(item.id, "profitMargin", clamp(Number(e.target.value), 0, 100))}
                             className={`border-0 h-9 text-sm text-right rounded-none focus-visible:ring-1 focus-visible:ring-inset ${inputStyle}`}
-                            data-testid={`input-${item.id}-margin`}
+                            data-testid={`input-additional-margin-${index}`}
                           />
                         </td>
                         <td className={cellClass + " text-right font-bold"}>{formatNumber(item.annualRevenue)}</td>
-                        <td className={cellClass + " text-right font-bold text-green-600 dark:text-green-400"} data-testid={`text-${item.id}-profit`}>{formatNumber(item.annualProfit)}</td>
+                        <td className={cellClass + " text-right font-bold text-green-600 dark:text-green-400"} data-testid={`text-additional-profit-${index}`}>{formatNumber(item.annualProfit)}</td>
+                        <td className={cellClass + " text-center"}>
+                          {additionalIncome.length > 1 && (
+                            <Button size="icon" variant="ghost" onClick={() => removeAdditionalIncome(item.id)} className="h-7 w-7" data-testid={`button-remove-additional-${index}`}>
+                              <Trash2 className="w-4 h-4 text-destructive" />
+                            </Button>
+                          )}
+                        </td>
                       </tr>
                     ))}
+                    <tr>
+                      <td colSpan={6} className="border border-border/50 p-2 text-center bg-muted/20">
+                        <Button size="sm" variant="outline" onClick={addAdditionalIncome} className="h-8 gap-1.5 text-xs" data-testid="button-add-additional">
+                          <Plus className="w-4 h-4" /> Gelir Türü Ekle
+                        </Button>
+                      </td>
+                    </tr>
                     <tr className="bg-gradient-to-r from-green-50 to-emerald-50 dark:from-green-950/30 dark:to-emerald-950/30">
-                      <td colSpan={4} className={cellClass + " text-right font-bold"}>Diğer Gelirler Toplam</td>
+                      <td colSpan={5} className={cellClass + " text-right font-bold"}>Diğer Gelirler Toplam</td>
                       <td className={cellClass + " text-right font-black text-green-600 dark:text-green-400"} data-testid="text-total-additional-profit">{formatNumber(totalAdditionalProfit)}</td>
                     </tr>
                   </tbody>
@@ -567,12 +622,20 @@ export default function AkaryakitIstasyonuDegerleme() {
                       <th className={headerCellClass}>Aylık Kira (TL)</th>
                       <th className={headerCellClass + " w-20"}>Kar Oranı (%)</th>
                       <th className={headerCellClass}>Yıllık Kira (TL)</th>
+                      <th className={headerCellClass + " w-12"}></th>
                     </tr>
                   </thead>
                   <tbody>
-                    {rentalCalculations.map((unit) => (
+                    {rentalCalculations.map((unit, index) => (
                       <tr key={unit.id} className="hover:bg-muted/30 transition-colors">
-                        <td className={cellClass + " font-medium"}>{unit.name}</td>
+                        <td className={inputCellClass}>
+                          <Input
+                            value={unit.name}
+                            onChange={(e) => updateRentalUnit(unit.id, "name", e.target.value)}
+                            className={`border-0 h-9 text-sm font-medium rounded-none focus-visible:ring-1 focus-visible:ring-inset ${inputStyle}`}
+                            data-testid={`input-rental-name-${index}`}
+                          />
+                        </td>
                         <td className={inputCellClass}>
                           <Input
                             type="number"
@@ -580,7 +643,7 @@ export default function AkaryakitIstasyonuDegerleme() {
                             value={unit.m2}
                             onChange={(e) => updateRentalUnit(unit.id, "m2", Math.max(0, Number(e.target.value)))}
                             className={`border-0 h-9 text-sm text-right rounded-none focus-visible:ring-1 focus-visible:ring-inset ${inputStyle}`}
-                            data-testid={`input-${unit.id}-m2`}
+                            data-testid={`input-rental-m2-${index}`}
                           />
                         </td>
                         <td className={inputCellClass}>
@@ -590,7 +653,7 @@ export default function AkaryakitIstasyonuDegerleme() {
                             value={unit.unitRent}
                             onChange={(e) => updateRentalUnit(unit.id, "unitRent", Math.max(0, Number(e.target.value)))}
                             className={`border-0 h-9 text-sm text-right rounded-none focus-visible:ring-1 focus-visible:ring-inset ${inputStyle}`}
-                            data-testid={`input-${unit.id}-rent`}
+                            data-testid={`input-rental-rent-${index}`}
                           />
                         </td>
                         <td className={cellClass + " text-right font-bold"}>{formatNumber(unit.monthlyRent)}</td>
@@ -602,14 +665,28 @@ export default function AkaryakitIstasyonuDegerleme() {
                             value={unit.occupancyRate}
                             onChange={(e) => updateRentalUnit(unit.id, "occupancyRate", clamp(Number(e.target.value), 0, 100))}
                             className={`border-0 h-9 text-sm text-right rounded-none focus-visible:ring-1 focus-visible:ring-inset ${inputStyle}`}
-                            data-testid={`input-${unit.id}-occ`}
+                            data-testid={`input-rental-occ-${index}`}
                           />
                         </td>
-                        <td className={cellClass + " text-right font-bold text-purple-600 dark:text-purple-400"} data-testid={`text-${unit.id}-annual`}>{formatNumber(unit.annualRent)}</td>
+                        <td className={cellClass + " text-right font-bold text-purple-600 dark:text-purple-400"} data-testid={`text-rental-annual-${index}`}>{formatNumber(unit.annualRent)}</td>
+                        <td className={cellClass + " text-center"}>
+                          {rentalUnits.length > 1 && (
+                            <Button size="icon" variant="ghost" onClick={() => removeRentalUnit(unit.id)} className="h-7 w-7" data-testid={`button-remove-rental-${index}`}>
+                              <Trash2 className="w-4 h-4 text-destructive" />
+                            </Button>
+                          )}
+                        </td>
                       </tr>
                     ))}
+                    <tr>
+                      <td colSpan={7} className="border border-border/50 p-2 text-center bg-muted/20">
+                        <Button size="sm" variant="outline" onClick={addRentalUnit} className="h-8 gap-1.5 text-xs" data-testid="button-add-rental">
+                          <Plus className="w-4 h-4" /> Kira Geliri Ekle
+                        </Button>
+                      </td>
+                    </tr>
                     <tr className="bg-gradient-to-r from-purple-50 to-violet-50 dark:from-purple-950/30 dark:to-violet-950/30">
-                      <td colSpan={5} className={cellClass + " text-right font-bold"}>Kira Gelirleri Toplam</td>
+                      <td colSpan={6} className={cellClass + " text-right font-bold"}>Kira Gelirleri Toplam</td>
                       <td className={cellClass + " text-right font-black text-purple-600 dark:text-purple-400"} data-testid="text-total-rental">{formatNumber(totalRentalIncome)}</td>
                     </tr>
                   </tbody>
