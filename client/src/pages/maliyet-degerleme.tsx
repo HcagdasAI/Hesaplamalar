@@ -135,9 +135,11 @@ export default function MaliyetDegerleme() {
   const totals = useMemo(() => {
     const toplamBinaAlani = buildingCalculations.reduce((sum, r) => sum + r.yasalAlan, 0);
     const toplamBinaDeger = buildingCalculations.reduce((sum, r) => sum + r.yasalDeger, 0);
+    const toplamBirimDeger = buildingCalculations.reduce((sum, r) => sum + r.effectiveBirimDeger, 0);
+    const ortalamaBirimDeger = buildingCalculations.length > 0 ? toplamBirimDeger / buildingCalculations.length : 0;
     const genelToplam = arsaDeger + toplamBinaDeger + serefiyeDeger;
     
-    return { toplamBinaAlani, toplamBinaDeger, genelToplam };
+    return { toplamBinaAlani, toplamBinaDeger, ortalamaBirimDeger, genelToplam };
   }, [buildingCalculations, arsaDeger, serefiyeDeger]);
 
   return (
@@ -234,8 +236,8 @@ export default function MaliyetDegerleme() {
                   </Button>
                 </div>
 
-                <div className="overflow-x-auto">
-                  <div className="min-w-[1100px]">
+                <div>
+                  <div>
                     <div className="grid grid-cols-11 gap-2 text-xs font-medium text-muted-foreground border-b-2 border-primary/30 pb-2 bg-primary/5 p-2 rounded-t">
                       <div className="col-span-2">YAPI ADI</div>
                       <div className="col-span-1 text-center">KAT</div>
@@ -366,7 +368,10 @@ export default function MaliyetDegerleme() {
                     <div className="grid grid-cols-11 gap-2 items-center py-2 border-t-2 border-primary/30 bg-primary/10 rounded-b mt-1">
                       <div className="col-span-4 font-bold text-sm">YAPI TOPLAMI</div>
                       <div className="col-span-2 text-sm text-right font-bold">{formatNumber(totals.toplamBinaAlani)}</div>
-                      <div className="col-span-3"></div>
+                      <div className="col-span-1 text-xs text-right text-muted-foreground">
+                        Ort: {formatNumber(totals.ortalamaBirimDeger)}
+                      </div>
+                      <div className="col-span-2"></div>
                       <div className="col-span-2 text-sm text-right font-bold text-primary">
                         {formatNumber(totals.toplamBinaDeger)}
                       </div>
