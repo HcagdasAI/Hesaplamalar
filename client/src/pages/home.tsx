@@ -6,7 +6,6 @@ const calculators = [
   {
     id: "otel-degerleme",
     title: "Otel Değerleme",
-    description: "Otel yatırımlarınızın potansiyel değerini hesaplayın. Oda sayısı, fiyat, doluluk oranı ve daha fazlası.",
     icon: Building2,
     href: "/otel-degerleme",
     color: "text-primary",
@@ -15,7 +14,6 @@ const calculators = [
   {
     id: "akaryakit-istasyonu-degerleme",
     title: "Akaryakıt İstasyonu Değerleme",
-    description: "Akaryakıt istasyonu yatırımlarınızın potansiyel değerini hesaplayın. Satış hacmi, marj ve daha fazlası.",
     icon: Fuel,
     href: "/akaryakit-istasyonu-degerleme",
     color: "text-chart-2",
@@ -24,7 +22,6 @@ const calculators = [
   {
     id: "arsa-degerleme",
     title: "Arsa Değerleme",
-    description: "Arsa yatırımlarınızın potansiyel değerini hesaplayın. Emsal karşılaştırma yöntemi ile değerleme.",
     icon: MapPin,
     href: "/arsa-degerleme",
     color: "text-chart-3",
@@ -33,7 +30,6 @@ const calculators = [
   {
     id: "maliyet-degerleme",
     title: "Maliyet Yöntemi ile Değerleme",
-    description: "Gayrimenkul değerlemesi için maliyet yaklaşımı. Arsa, yapı maliyeti ve amortisman hesabı.",
     icon: Calculator,
     href: "/maliyet-degerleme",
     color: "text-chart-4",
@@ -64,18 +60,13 @@ export default function Home() {
                 data-testid={`card-calculator-${calc.id}`}
               >
                 <CardContent className="p-6 md:p-8">
-                  <div className="flex items-start gap-4">
+                  <div className="flex items-center gap-4">
                     <div className={`p-3 rounded-lg ${calc.bgColor}`}>
                       <calc.icon className={`w-8 h-8 ${calc.color}`} />
                     </div>
-                    <div className="flex-1">
-                      <h2 className="text-xl font-semibold mb-2" data-testid={`text-title-${calc.id}`}>
-                        {calc.title}
-                      </h2>
-                      <p className="text-muted-foreground text-sm">
-                        {calc.description}
-                      </p>
-                    </div>
+                    <h2 className="text-xl md:text-2xl font-bold" data-testid={`text-title-${calc.id}`}>
+                      {calc.title}
+                    </h2>
                   </div>
                 </CardContent>
               </Card>
