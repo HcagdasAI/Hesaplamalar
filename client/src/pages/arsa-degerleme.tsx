@@ -148,7 +148,7 @@ export default function ArsaDegerleme() {
     const toplamMaliyet = insaatMaliyeti + cevreMaliyeti;
 
     const girisimciKarDeger = yatirimGeriDonusOrani > 0
-      ? (satisGelir - toplamMaliyet) / (1 + yatirimGeriDonusOrani / 100)
+      ? (satisGelir / (1 + yatirimGeriDonusOrani / 100)) - toplamMaliyet
       : 0;
     const girisimciBirimDeger = netArsaAlani > 0 ? girisimciKarDeger / netArsaAlani : 0;
 
@@ -182,7 +182,7 @@ export default function ArsaDegerleme() {
     const toplamMaliyet = insaatMaliyeti + cevreMaliyeti;
 
     const girisimciKarDeger = yatirimGeriDonusOrani > 0
-      ? (satisGelir - toplamMaliyet) / (1 + yatirimGeriDonusOrani / 100)
+      ? (satisGelir / (1 + yatirimGeriDonusOrani / 100)) - toplamMaliyet
       : 0;
     const girisimciBirimDeger = netArsaAlani > 0 ? girisimciKarDeger / netArsaAlani : 0;
 
@@ -224,27 +224,50 @@ export default function ArsaDegerleme() {
     </CollapsibleTrigger>
   );
 
-  const InputRow = ({ label, value, onChange, suffix, calculated = false }: { label: string; value: number; onChange?: (v: number) => void; suffix?: string; calculated?: boolean }) => (
-    <div className="flex items-center justify-between py-1.5 border-b border-border/50 last:border-0">
-      <span className="text-sm text-muted-foreground">{label}</span>
-      <div className="flex items-center gap-1">
-        {calculated ? (
-          <span className="text-base font-bold text-destructive" data-testid={`text-${label.toLowerCase().replace(/\s/g, "-")}`}>
-            {formatNumber(value)}
-          </span>
-        ) : (
-          <Input
-            type="text"
-            value={formatNumber(value)}
-            onChange={(e) => onChange?.(parseNumber(e.target.value))}
-            className="w-28 h-8 text-right text-sm"
-            data-testid={`input-${label.toLowerCase().replace(/\s/g, "-")}`}
-          />
-        )}
-        {suffix && <span className="text-xs text-muted-foreground w-12">{suffix}</span>}
+  const InputRow = ({ label, value, onChange, suffix, calculated = false }: { label: string; value: number; onChange?: (v: number) => void; suffix?: string; calculated?: boolean }) => {
+    const [localValue, setLocalValue] = useState(formatNumber(value));
+    const [isFocused, setIsFocused] = useState(false);
+    
+    const handleBlur = () => {
+      setIsFocused(false);
+      const parsed = parseNumber(localValue);
+      onChange?.(parsed);
+      setLocalValue(formatNumber(parsed));
+    };
+    
+    const handleFocus = () => {
+      setIsFocused(true);
+      setLocalValue(value === 0 ? "" : String(value));
+    };
+    
+    if (!isFocused && formatNumber(value) !== localValue) {
+      setLocalValue(formatNumber(value));
+    }
+    
+    return (
+      <div className="flex items-center justify-between py-1.5 border-b border-border/50 last:border-0">
+        <span className="text-sm text-muted-foreground">{label}</span>
+        <div className="flex items-center gap-1">
+          {calculated ? (
+            <span className="text-base font-bold text-destructive" data-testid={`text-${label.toLowerCase().replace(/\s/g, "-")}`}>
+              {formatNumber(value)}
+            </span>
+          ) : (
+            <Input
+              type="text"
+              value={isFocused ? localValue : formatNumber(value)}
+              onChange={(e) => setLocalValue(e.target.value)}
+              onFocus={handleFocus}
+              onBlur={handleBlur}
+              className="w-28 h-8 text-right text-sm"
+              data-testid={`input-${label.toLowerCase().replace(/\s/g, "-")}`}
+            />
+          )}
+          {suffix && <span className="text-xs text-muted-foreground w-12">{suffix}</span>}
+        </div>
       </div>
-    </div>
-  );
+    );
+  };
 
   return (
     <CalculatorLayout>
