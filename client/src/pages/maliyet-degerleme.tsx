@@ -455,14 +455,15 @@ export default function MaliyetDegerleme() {
           </CardContent>
         </Card>
 
-        <div className="flex justify-center mt-6" data-export-hidden>
-          <ExportButton 
-            targetRef={calculatorRef} 
-            fileName="maliyet-degerleme" 
-            isExporting={isExporting}
-            setIsExporting={setIsExporting}
-          />
-        </div>
+      </div>
+
+      <div className="flex justify-center mb-6">
+        <ExportButton 
+          targetRef={calculatorRef} 
+          fileName="maliyet-degerleme" 
+          isExporting={isExporting}
+          setIsExporting={setIsExporting}
+        />
       </div>
     </CalculatorLayout>
   );
