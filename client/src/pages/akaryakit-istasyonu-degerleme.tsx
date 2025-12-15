@@ -501,7 +501,7 @@ export default function AkaryakitIstasyonuDegerleme() {
                         data-testid={`input-fuel-p3-${index}`}
                       />
                     </td>
-                    <td className={cellClass + " text-right font-bold"} data-testid={`text-fuel-daily-${index}`}>{formatNumber(fuel.avgDailySales)}</td>
+                    <td className={cellClass + " text-right font-bold"} data-testid={`text-fuel-daily-${index}`}>{formatDecimal(fuel.avgDailySales)}</td>
                     <td className={cellClass + " text-right font-bold"} data-testid={`text-fuel-revenue-${index}`}>{formatNumber(fuel.annualRevenue)}</td>
                     <td className={cellClass + " text-right font-bold text-blue-600 dark:text-blue-400"} data-testid={`text-fuel-profit-${index}`}>{formatNumber(fuel.annualProfit)}</td>
                   </tr>
