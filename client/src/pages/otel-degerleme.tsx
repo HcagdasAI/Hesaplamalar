@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -34,6 +34,10 @@ export default function OtelDegerleme() {
   const [discountRate, setDiscountRate] = useState<number>(0.07);
   const [manualExchangeRate, setManualExchangeRate] = useState<number | null>(null);
   const [isExporting, setIsExporting] = useState(false);
+
+  useEffect(() => {
+    document.title = "Otel Değerleme";
+  }, []);
 
   const clearForm = () => {
     setRoomCount(0);

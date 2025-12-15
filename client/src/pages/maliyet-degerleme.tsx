@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -80,6 +80,10 @@ export default function MaliyetDegerleme() {
 
   const [serefiyeDeger, setSerefiyeDeger] = useState(25044995);
   const [yapilarOpen, setYapilarOpen] = useState(true);
+
+  useEffect(() => {
+    document.title = "Maliyet Değerleme";
+  }, []);
 
   const addBuildingRow = () => {
     const newId = `row-${Date.now()}`;

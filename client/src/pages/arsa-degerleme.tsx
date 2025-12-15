@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -26,10 +26,7 @@ interface FloorRow {
 }
 
 const DEFAULT_FLOOR_ROWS: FloorRow[] = [
-  { id: "row-1", floor: "ZEMİN", property: "KONUT/BÜRO", floorArea: 65, commonArea: 15, pricePerM2: 45000 },
-  { id: "row-2", floor: "NORMAL", property: "KONUT/BÜRO", floorArea: 70, commonArea: 10, pricePerM2: 55000 },
-  { id: "row-3", floor: "NORMAL", property: "KONUT/BÜRO", floorArea: 70, commonArea: 10, pricePerM2: 55000 },
-  { id: "row-4", floor: "NORMAL", property: "KONUT/BÜRO", floorArea: 70, commonArea: 10, pricePerM2: 55000 },
+  { id: "row-1", floor: "NORMAL", property: "KONUT/BÜRO", floorArea: 0, commonArea: 0, pricePerM2: 0 },
 ];
 
 const formatNumber = (num: number, decimals = 0): string => {
@@ -71,6 +68,10 @@ export default function ArsaDegerleme() {
 
   const [floorRows, setFloorRows] = useState<FloorRow[]>(DEFAULT_FLOOR_ROWS);
 
+  useEffect(() => {
+    document.title = "Arsa Değerleme";
+  }, []);
+
   const clearForm = () => {
     setBrutArsaAlani(0);
     setTerkMiktari(0);
@@ -93,9 +94,9 @@ export default function ArsaDegerleme() {
       id: newId,
       floor: "NORMAL",
       property: "KONUT/BÜRO",
-      floorArea: 70,
-      commonArea: 10,
-      pricePerM2: 55000,
+      floorArea: 0,
+      commonArea: 0,
+      pricePerM2: 0,
     }]);
   };
 
@@ -111,6 +112,9 @@ export default function ArsaDegerleme() {
 
   const tableCalculations = useMemo(() => {
     return floorRows.map(row => {
+      if (row.property === "ORTAK ALAN") {
+        return { ...row, netArea: 0, value: 0 };
+      }
       const netArea = row.floorArea - row.commonArea;
       const value = netArea * row.pricePerM2;
       return { ...row, netArea, value };
@@ -118,20 +122,22 @@ export default function ArsaDegerleme() {
   }, [floorRows]);
 
   const tableTotals = useMemo(() => {
-    const totalFloorArea = tableCalculations.reduce((sum, r) => sum + r.floorArea, 0);
-    const totalCommonArea = tableCalculations.reduce((sum, r) => sum + r.commonArea, 0);
-    const totalNetArea = tableCalculations.reduce((sum, r) => sum + r.netArea, 0);
-    const totalValue = tableCalculations.reduce((sum, r) => sum + r.value, 0);
-    
     const konutBuroRows = tableCalculations.filter(r => r.property === "KONUT/BÜRO");
     const dukkanRows = tableCalculations.filter(r => r.property === "DÜKKAN");
     const ortakAlanRows = tableCalculations.filter(r => r.property === "ORTAK ALAN");
     
+    const totalFloorArea = tableCalculations.reduce((sum, r) => sum + r.floorArea, 0);
+    const ortakAlanFromRows = ortakAlanRows.reduce((sum, r) => sum + r.floorArea, 0);
+    const regularCommonArea = tableCalculations.filter(r => r.property !== "ORTAK ALAN").reduce((sum, r) => sum + r.commonArea, 0);
+    const totalCommonArea = regularCommonArea + ortakAlanFromRows;
+    
+    const totalNetArea = konutBuroRows.reduce((sum, r) => sum + r.netArea, 0) + dukkanRows.reduce((sum, r) => sum + r.netArea, 0);
+    const totalValue = tableCalculations.reduce((sum, r) => sum + r.value, 0);
+    
     const konutNetArea = konutBuroRows.reduce((sum, r) => sum + r.netArea, 0);
     const dukkanNetArea = dukkanRows.reduce((sum, r) => sum + r.netArea, 0);
-    const ortakAlanNetArea = ortakAlanRows.reduce((sum, r) => sum + r.commonArea, 0);
     
-    return { totalFloorArea, totalCommonArea, totalNetArea, totalValue, konutNetArea, dukkanNetArea, ortakAlanNetArea };
+    return { totalFloorArea, totalCommonArea, totalNetArea, totalValue, konutNetArea, dukkanNetArea };
   }, [tableCalculations]);
 
   const manualCalculations = useMemo(() => {

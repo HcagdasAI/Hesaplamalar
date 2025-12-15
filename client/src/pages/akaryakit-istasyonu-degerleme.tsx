@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -97,6 +97,10 @@ export default function AkaryakitIstasyonuDegerleme() {
   const [calculateWithoutOtv, setCalculateWithoutOtv] = useState(false);
 
   const totalPeriodDays = period1Days + period2Days + period3Days;
+
+  useEffect(() => {
+    document.title = "Akaryakıt İstasyonu Değerleme";
+  }, []);
 
   const clearAll = () => {
     setPeriod1Days(0);

@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Link } from "wouter";
 import { Card, CardContent } from "@/components/ui/card";
 import { Building2, Fuel, Calculator, MapPin } from "lucide-react";
@@ -38,6 +39,10 @@ const calculators = [
 ];
 
 export default function Home() {
+  useEffect(() => {
+    document.title = "Hesaplamalar";
+  }, []);
+
   return (
     <div className="min-h-screen bg-background">
       <div className="max-w-4xl mx-auto px-4 py-12 md:py-16 lg:py-20">
